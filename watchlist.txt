@@ -1,0 +1,19 @@
+# 관심 종목 — 한 줄에 티커 하나. # 뒤는 메모(무시됨).
+# 여기 적은 종목만 "관심 종목" 카드와 텔레그램 경보에 나옵니다.
+# 유니버스(S&P 500·나스닥 100·AI 밸류체인)에 없는 티커도 적으면 같이 판정합니다.
+NVDA
+AVGO
+MU
+SNDK
+MSFT
+GOOGL
+META
+AMZN
+TSLA
+PLTR
+ORCL
+VRT
+GEV
+BE
+CRWV
+NBIS
