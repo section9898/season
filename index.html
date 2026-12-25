@@ -33,6 +33,7 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
 .seg{display:inline-flex;background:var(--line);border-radius:12px;padding:3px}
 .seg button{padding:7px 18px;border-radius:9px;font-weight:600;color:var(--ink3);font-size:14px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.seg.sm{border-radius:10px}.seg.sm button{padding:5px 12px;font-size:13px;border-radius:8px}
 .asof{margin-left:auto;font-size:13px;color:var(--ink3);text-align:right}
 .asof b{color:var(--ink2);font-weight:600}
 .stale{color:var(--up);font-weight:600}
@@ -106,6 +107,29 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
 .row .dy b{font-weight:600}
 .row .rc{text-align:right}
 .row .rc .dy{font-weight:600;min-height:17px}
+.mkt{border-radius:12px;padding:11px 14px;font-size:14px;line-height:1.5;background:var(--cb);margin-bottom:16px}
+.mkt b{color:var(--c);margin-right:6px}
+.mn{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px 28px}
+@media(max-width:820px){.mn{grid-template-columns:1fr}}
+.mnh{font-size:15px;font-weight:700;margin:0 6px 4px}
+.mnh small{font-size:12.5px;font-weight:500;color:var(--ink3);margin-left:6px}
+.vr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 6px;border-radius:12px}
+.vr:hover{background:var(--fill)}
+.vr .nm{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr .nm .chip{margin-left:4px;font-size:11.5px;padding:2px 7px;vertical-align:1px}
+.vr .sb{font-size:12.5px;color:var(--ink3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr .rt{text-align:right;white-space:nowrap}
+.vr .ch{font-weight:600;font-size:14px}
+.vr .dy{font-size:12.5px;color:var(--ink3);margin-top:2px}
+.tt8{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;margin-top:8px}
+@media(max-width:620px){.tt8{grid-template-columns:1fr}}
+.tt8>div{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;padding:6px 0;font-size:13.5px;align-items:start}
+.tt8 i{font-style:normal;font-weight:700;text-align:center}
+.tt8 .ok i{color:var(--s0)}.tt8 .no i{color:var(--ink3)}
+.tt8 .no span{color:var(--ink3)}
+.tt8 small{color:var(--ink3);font-size:12px;margin-left:4px}
+.vbox{margin-top:10px;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.6;background:var(--fill)}
+.vbox b{margin-right:6px}
 .rsb{display:inline-block;padding:2px 7px;border-radius:8px;font-size:12.5px;font-weight:700;background:var(--fill);color:var(--ink2);white-space:nowrap}
 .rsb.h{background:color-mix(in srgb,var(--up) 13%,transparent);color:var(--up)}
 .rsb.l{background:color-mix(in srgb,var(--dn) 13%,transparent);color:var(--dn)}
@@ -174,11 +198,15 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
 .sgc .x{font-size:12px;color:var(--ink3)}
 </style>
 <div class="card"><div class="hd"><h2>주도주<small>RS 90 이상이면서 봄 확정 또는 여름 · RS는 최근 6개월 수익률 순위(99가 최상위)</small></h2></div><div class="list" id="lead"></div><div id="leadmore"></div></div>
+<div class="card" id="mncard"><div class="hd" style="margin-bottom:12px"><h2>미너비니 스크린<small>추세 템플릿 8개 조건과 VCP(변동성 수축) 패턴 · 패턴 감지는 규칙으로 찾은 근사치</small></h2></div>
+  <div class="mkt" id="mkst"></div>
+  <div class="mn"><div><h3 class="mnh">VCP 후보<small id="vcpn"></small></h3><div id="vcpl"></div><div id="vcpmore"></div></div>
+    <div><h3 class="mnh">추세 템플릿 8/8 통과<small id="ttcnt"></small></h3><div id="ttl"></div><div id="ttmore"></div></div></div></div>
 <div class="card"><div class="hd" style="margin-bottom:12px"><h2>오늘 볼 종목<small>국면과 20일선 이격도를 묶어 추린 참고 목록</small></h2><button class="pill" id="pkrs" data-pkrs="1" aria-pressed="false">RS 80 이상만</button></div><div class="picks" id="picks"></div></div>
 <div class="card" id="watchcard"><div class="hd"><h2>관심 종목</h2><a class="link" id="edit" target="_blank" rel="noopener">＋ 추가·편집</a></div><div class="list" id="watch"></div></div>
 <div class="card"><h2>국면이 바뀐 종목<small id="mvsub"></small></h2><div id="moves"></div></div>
 <div class="card"><div class="hd"><div class="tabs" id="tabs" role="group" aria-label="국면"></div>
-    <select class="sort" id="sort" aria-label="정렬"><option value="age">최근 진입 순</option><option value="rs">RS 높은 순</option><option value="d1">1일 등락률 순</option><option value="d20">20일 등락률 순</option><option value="g20">20일선 이격도 높은 순</option><option value="g20l">20일선 이격도 낮은 순</option><option value="p">확률 높은 순</option><option value="n">이름 순</option></select></div>
+    <select class="sort" id="sort" aria-label="정렬"><option value="age">최근 진입 순</option><option value="rs">RS 높은 순</option><option value="ttn">추세 템플릿 통과 순</option><option value="d1">1일 등락률 순</option><option value="d20">20일 등락률 순</option><option value="g20">20일선 이격도 높은 순</option><option value="g20l">20일선 이격도 낮은 순</option><option value="p">확률 높은 순</option><option value="n">이름 순</option></select></div>
   <div class="none" id="tabsub" style="margin:2px 6px 6px"></div>
   <div class="list" id="list"></div><div id="listmore"></div></div>
 <div class="card"><h2>섹터별 국면<small>섹터를 누르면 종목이 펼쳐지고, 종목을 누르면 상세가 나옵니다</small></h2><div id="sectors"></div></div>
@@ -216,10 +244,12 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
 <div class="ovl" id="ovl"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dt">
   <div class="mh"><div><h3 id="dt"></h3><div class="sb" id="ds"></div></div><button class="xb" id="dx">닫기</button></div>
   <div class="px" id="dp"></div><div class="meta" id="dk"></div><div id="da"></div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><div class="seg sm" id="per" role="group" aria-label="차트 기간"><button data-win="260">1년</button><button data-win="126">6개월</button><button data-win="63">3개월</button></div></div>
   <canvas id="dch" role="img" aria-label="1년 주가와 국면"></canvas>
   <canvas id="gch" role="img" aria-label="20일선 이격도 추이"></canvas>
   <canvas id="rch" role="img" aria-label="지수 대비 RS선 추이"></canvas><div id="rd" class="num"></div>
   <div class="sech">다음 국면까지</div><div class="lv" id="dl"></div><div class="none" id="de" style="margin-top:10px;font-size:13px"></div>
+  <div id="dmn"></div>
   <div class="sech">이 종목의 지난 1년 국면별 수익</div><div class="sg4" id="dsg"></div><div class="none" style="margin-top:8px;font-size:12.5px">국면에 들어간 날 종가에 사서 국면이 끝난 날 종가에 판 것으로 계산했습니다.</div>
 </div></div>
 
@@ -233,13 +263,13 @@ const cl=v=>v>0?'up':v<0?'dn':'';
 const gap=v=>v==null?'—':v.toFixed(1);
 const md=d=>d.slice(5).replace('-','/');
 const cache={};let D=null;
-const st={m:'us',set:null,tab:0,sector:'',q:'',sort:'age',lim:20,secAll:false,pk:{},mv:{},secOpen:null,lead:false,pkRS:false};
+const st={m:'us',set:null,tab:0,sector:'',q:'',sort:'age',lim:20,secAll:false,pk:{},mv:{},secOpen:null,lead:false,pkRS:false,vcpAll:false,ttAll:false};
 const disp=r=>D.key==='us'?(r.kr||r.n):r.n;
 const fmt=v=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:D.dec});
 const chip=(s,sc)=>`<span class="chip c${s}">${S[s]}${s===0?(sc?' 확정':' 미확정'):''}</span>`;
 
 async function load(m){
-  if(!cache[m]){const r=await fetch(`data/${m}.json`);cache[m]=await r.json();cache[m].by={};cache[m].rows.concat(cache[m].idx).forEach(x=>{cache[m].by[x.t]=x;const c=cache[m].detail[x.t]?.c;if(c&&c.length>=25){const m=k=>c.slice(c.length-20-k,c.length-k).reduce((p,q)=>p+q,0)/20;x.g20=c[c.length-1]/m(0)*100;x.up20=m(0)>m(5)}});calcRS(cache[m])}
+  if(!cache[m]){const r=await fetch(`data/${m}.json`);cache[m]=await r.json();cache[m].by={};cache[m].rows.concat(cache[m].idx).forEach(x=>{cache[m].by[x.t]=x;const c=cache[m].detail[x.t]?.c;if(c&&c.length>=25){const m=k=>c.slice(c.length-20-k,c.length-k).reduce((p,q)=>p+q,0)/20;x.g20=c[c.length-1]/m(0)*100;x.up20=m(0)>m(5)}});calcRS(cache[m]);cache[m].rows.forEach(r=>{if(r.tt){r.tt8=[...r.tt].map(x=>x==='1').concat(r.rs>=70);r.ttn=r.tt8.filter(Boolean).length}})}
   D=cache[m];Object.assign(st,{m,set:null,sector:'',lim:20,secAll:false});
   [...$('mkt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   const secs=[...new Set(D.rows.map(r=>r.sec))].sort((a,b)=>a.localeCompare(b,'ko'));
@@ -251,6 +281,7 @@ function calcRS(M){const H=126,U=new Map();M.rows.forEach(r=>{const c=M.detail[r
   for(let k=0;k<160;k++){const a=[];U.forEach((u,r)=>{const c=M.detail[r.t].c,i=c.length-1-k;if(i-H>=0&&c[i-H]>0)a.push([c[i]/c[i-H]-1,u,i])});if(a.length<20)break;
     a.sort((p,q)=>p[0]-q[0]);a.forEach(([v,u,i],j)=>{u[i]=Math.max(1,Math.min(99,Math.round((j+.5)/a.length*100)))})}
   U.forEach((u,r)=>{const n=u.length;r.rsh=u;r.rs=u[n-1]||null;r.rs0=u[n-22]||null;r.rsd=r.rs&&r.rs0?r.rs-r.rs0:null})}
+const vst=v=>v.st==='out'?(v.bd?`돌파 ${v.bd}일째`:'오늘 돌파'):v.st==='near'?'피벗 근접':'수축 중';
 const rsb=r=>r.rs?`<span class="rsb ${r.rs>=80?'h':r.rs<=20?'l':''} num">RS ${r.rs}</span>`:'';
 const rsdl=r=>r.rsd==null?'':`<span class="num ${cl(r.rsd)}">${r.rsd>0?'+':r.rsd<0?'−':''}${Math.abs(r.rsd)}</span>`;
 function fullD(X){if(X._fd)return X._fd;let y=+X.d0.slice(0,4),p=X.d0.slice(5);return X._fd=X.d.map(d=>{if(d<p)y++;p=d;return y+'-'+d})}
@@ -284,6 +315,17 @@ function render(){
   const LD=P.filter(r=>r.rs>=90&&(r.s===1||(r.s===0&&r.sc))).sort((a,b)=>(b.w-a.w)||b.rs-a.rs||(b.rsd??0)-(a.rsd??0));
   $('lead').innerHTML=LD.slice(0,st.lead?999:10).map(r=>row(r,true)).join('')||'<div class="none">지금은 조건에 맞는 종목이 없습니다.</div>';
   $('leadmore').innerHTML=LD.length>10?`<button class="more" data-lead="1">${st.lead?'접기':`외 ${LD.length-10}종목 더 보기`}</button>`:'';
+  $('mncard').style.display=D.key==='us'?'':'none';
+  if(D.key==='us'){const ix=D.idx[0],bl=D.breadth.bull,ms=ix.s===1||(ix.s===0&&ix.sc)?['매수를 볼 수 있는 구간',0]:ix.s===3?['관망 구간',3]:['주의 구간',2];
+    $('mkst').className='mkt c'+ms[1];$('mkst').innerHTML=`<b>시장 상태 · ${ms[0]}</b>${esc(ix.n)} ${S[ix.s]}${ix.s===0?(ix.sc?' 확정':' 미확정'):''} ${ix.age}일째, 오르는 국면 종목 비중 ${bl[bl.length-1].toFixed(1)}%. 미너비니 방식은 지수가 상승 추세일 때만 새로 사는 것을 전제로 합니다.`;
+    const VL=P.filter(r=>r.vcp&&r.ttn>=6).sort((a,b)=>(b.w-a.w)||b.ttn-a.ttn||'onf'.indexOf(a.vcp.st[0])-'onf'.indexOf(b.vcp.st[0])||(b.rs??0)-(a.rs??0));
+    $('vcpn').textContent=`${VL.length} · 추세 템플릿 6/8 이상만`;
+    $('vcpl').innerHTML=VL.slice(0,st.vcpAll?999:8).map(r=>{const v=r.vcp;return`<button class="vr" data-t="${esc(r.t)}"><span><div class="nm">${r.w?'<span style="color:var(--s1)">★</span> ':''}${esc(disp(r))}<span class="chip c${v.st==='out'?1:v.st==='near'?0:3}">${vst(v)}</span></div><div class="sb num">수축 ${v.n}회 ${v.d.map(x=>x.toFixed(0)).join(' → ')}% · 거래량 ${v.vd.toFixed(1)}배 · 템플릿 ${r.ttn}/8${r.rs?' · RS '+r.rs:''}</div></span><span class="rt"><div class="ch num">피벗 ${fmt(v.piv)} <span class="${cl(v.gap)}">${pct(v.gap)}</span></div><div class="dy num">손절 ${fmt(v.stop)} (−${v.risk}%)</div></span></button>`}).join('')||'<div class="none" style="padding:8px 6px">지금은 조건에 맞는 VCP 후보가 없습니다.</div>';
+    $('vcpmore').innerHTML=VL.length>8?`<button class="more" data-vcpall="1">${st.vcpAll?'접기':`외 ${VL.length-8}종목 더 보기`}</button>`:'';
+    const TL=P.filter(r=>r.ttn===8).sort((a,b)=>(b.w-a.w)||(b.rs??0)-(a.rs??0));
+    $('ttcnt').textContent=`${TL.length} · 7/8은 ${P.filter(r=>r.ttn===7).length}종목`;
+    $('ttl').innerHTML=TL.slice(0,st.ttAll?999:8).map(r=>row(r,true)).join('')||'<div class="none" style="padding:8px 6px">8개 조건을 모두 통과한 종목이 없습니다.</div>';
+    $('ttmore').innerHTML=TL.length>8?`<button class="more" data-ttall="1">${st.ttAll?'접기':`외 ${TL.length-8}종목 더 보기`}</button>`:''}
   const rsOK=r=>!st.pkRS||r.rs>=80;$('pkrs').setAttribute('aria-pressed',!!st.pkRS);
   const lg=(r,k)=>r.lv?.[k]?.gap,nm=r=>`<span class="n">${r.w?'<i>★</i>':''}${esc(disp(r))}<small>${esc(r.sec)}${r.mids?.[0]?' · '+esc(r.mids[0]):''}${r.rs?` · <b class="${r.rs>=80?'up':r.rs<=20?'dn':''}">RS ${r.rs}</b>`:''}</small></span>`,W1=(a,b)=>b.w-a.w;
   const need=r=>{const g=lg(r,'여름 승격 기준'),o=[];if(g>0)o.push(g<=3?`기준가까지 <b>${pct(g)}</b>`:null);if(!r.lv['정배열(20>60>120)']?.ok)o.push('정배열만 남음');if(!r.up20)o.push('20일선 상승만 남음');return o};
@@ -315,7 +357,7 @@ function render(){
   const g={};pool0().forEach(r=>{(g[r.sec]=g[r.sec]||[0,0,0,0,0])[r.s]++;if(r.s===1||(r.s===0&&r.sc))g[r.sec][4]++});
   const ss=Object.entries(g).map(([k,v])=>({k,v,n:v[0]+v[1]+v[2]+v[3],bull:v[4]/(v[0]+v[1]+v[2]+v[3])*100})).filter(x=>x.n>=3).sort((a,b)=>b.bull-a.bull||b.n-a.n);
   $('sectors').innerHTML=ss.slice(0,st.secAll?99:8).map(x=>`<button class="srow${st.secOpen===x.k?' on':''}" data-sec="${esc(x.k)}" aria-expanded="${st.secOpen===x.k}"><span class="n">${esc(x.k)}<small class="num">${x.n}</small></span><span class="stack">${[0,1,2,3].map(s=>x.v[s]?`<i style="width:${x.v[s]/x.n*100}%;background:var(--s${s})"></i>`:'').join('')}</span><span class="p num">${x.bull.toFixed(0)}%</span></button>`+(st.secOpen===x.k?secPanel(x.k):'')).join('')+(ss.length>8&&!st.secAll?`<button class="more" data-secall="1">섹터 ${ss.length-8}개 더 보기</button>`:'');
-  $('foot').innerHTML=`국면은 종목마다 20일 변동성(σ)의 배수로 판정합니다. 겨울→봄은 60일선 위에서 20일선이 오르고 40일 고점을 넘을 때, 봄→여름은 정배열에 52주 고점 −15% 안으로 들어올 때, 여름→가을은 고점에서 ${D.params.d1}σ 밀리거나 20일선을 깰 때, 가을→겨울은 고점에서 ${D.params.d2}σ 밀리거나 60일선을 깨거나 가을이 ${D.params.TF}일을 넘길 때입니다. 20일선 이격도는 종가를 20일 이동평균으로 나눈 값(100이면 20일선과 같음)입니다. RS는 같은 시장 종목들 안에서 최근 6개월 수익률이 몇 번째인지 나타낸 순위(1~99, 99가 최상위)이고, RS선은 종목 주가를 지수로 나눈 값입니다. 업종은 토스증권 섹터 분류(대분류)를 따르며, 여러 섹터에 속한 종목은 대표 섹터 하나로 묶었습니다. 참고 자료이며 매매 권유가 아닙니다. ${D.rows.length}종목, ${esc(D.built)} 갱신.`;
+  $('foot').innerHTML=`국면은 종목마다 20일 변동성(σ)의 배수로 판정합니다. 겨울→봄은 60일선 위에서 20일선이 오르고 40일 고점을 넘을 때, 봄→여름은 정배열에 52주 고점 −15% 안으로 들어올 때, 여름→가을은 고점에서 ${D.params.d1}σ 밀리거나 20일선을 깰 때, 가을→겨울은 고점에서 ${D.params.d2}σ 밀리거나 60일선을 깨거나 가을이 ${D.params.TF}일을 넘길 때입니다. 20일선 이격도는 종가를 20일 이동평균으로 나눈 값(100이면 20일선과 같음)입니다. RS는 같은 시장 종목들 안에서 최근 6개월 수익률이 몇 번째인지 나타낸 순위(1~99, 99가 최상위)이고, RS선은 종목 주가를 지수로 나눈 값입니다. 미너비니 추세 템플릿은 이동평균선 배열·52주 고저 대비 위치·RS로 이뤄진 8개 조건이고, VCP는 조정 폭이 점점 줄어드는 패턴을 규칙으로 찾은 것이라 차트로 직접 확인해야 합니다. 피벗은 마지막 수축의 고점, 손절 기준은 마지막 수축의 저점과 피벗 −8% 중 높은 값입니다. 업종은 토스증권 섹터 분류(대분류)를 따르며, 여러 섹터에 속한 종목은 대표 섹터 하나로 묶었습니다. 참고 자료이며 매매 권유가 아닙니다. ${D.rows.length}종목, ${esc(D.built)} 갱신.`;
 }
 
 function fwdStats(P){const H=[20,60],ev={sc:[[],[]],su:[[],[]],au:[[],[]],wi:[[],[]],scA:[[],[]],scR:[[],[]],suA:[[],[]],suR:[[],[]],all:[[0,0,0],[0,0,0]]};
@@ -339,7 +381,7 @@ function spark(B){const[x,w,h]=prep($('spark'));const X=i=>i/(B.length-1)*(w-8)+
   x.beginPath();x.arc(X(B.length-1),Y(B[B.length-1]),3.5,0,7);x.fillStyle=css('--accent');x.fill()}
 
 let cur=null;
-function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};cur.rsl=r.idx?null:rsLine(X);
+function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};cur.rsl=r.idx?null:rsLine(X);cur.win=D.key==='us'&&r.vcp?126:260;[...$('per').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.win===cur.win));
   $('dt').textContent=r.idx?r.n:disp(r);
   $('ds').textContent=[r.t,D.key==='us'&&r.kr?r.n:'',r.sec?r.sec+(r.mids?.length?' › '+r.mids.join(', '):'')+(r.secs?.length>1?` (그 외 ${r.secs.slice(1).join(', ')})`:''):'',(r.sets||'').split('+').map(s=>(D.sets.find(x=>x[0]===s)||[])[1]).filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   $('dp').innerHTML=`<b class="num">${fmt(r.c)}</b><span class="num ${cl(r.d1)}">${pct(r.d1)}</span>${chip(r.s,r.sc)}`;
@@ -347,21 +389,38 @@ function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};cur.r
   const a=r.al;$('da').innerHTML=a?`<div class="alert c${a.level>=3?3:a.level===2?2:0}"><b>${esc(a.title)}</b> ${esc(a.act)}${a.why?'<br>'+esc(a.why):''}</div>`:'';
   $('dl').innerHTML=Object.entries(r.lv||{}).map(([k,v])=>`<div class="lvr"><span class="k">${esc(k)}</span><span class="v num">${v.px!=null?fmt(v.px)+` <span class="${cl(v.gap)}" style="font-weight:600;font-size:13.5px">${pct(v.gap)}</span>`:(v.ok?'충족':'미충족')}</span>${v.note?`<span class="n">${esc(v.note)}</span>`:''}</div>`).join('');
   $('de').textContent=r.ev.length?'최근 전환  '+r.ev.map(e=>`${md(e.d)} ${e.f}→${e.to}`).join('   '):'';
+  if(D.key==='us'&&r.tt8){const tv=r.ttv,v=r.vcp,L=['주가가 150·200일선 위','150일선이 200일선 위','200일선이 한 달 전보다 높음','50일선이 150·200일선 위','주가가 50일선 위','52주 저점 대비 +30% 이상','52주 고점 대비 −25% 이내','RS 70 이상'],
+      V=[`150일 ${fmt(tv.m150)} · 200일 ${fmt(tv.m200)}`,'',pct(tv.m200d,2),`50일 ${fmt(tv.m50)}`,'',pct(tv.lo,0),pct(tv.hi,0),r.rs?'RS '+r.rs:''];
+    $('dmn').innerHTML=`<div class="sech">미너비니 추세 템플릿 <span class="chip c${r.ttn===8?0:r.ttn>=6?2:3}" style="margin-left:4px">${r.ttn}/8</span></div><div class="tt8">${L.map((t,i)=>`<div class="${r.tt8[i]?'ok':'no'}"><i>${r.tt8[i]?'✓':'✕'}</i><span>${t}${V[i]?`<small>${V[i]}</small>`:''}</span></div>`).join('')}</div>`
+      +(v?`<div class="vbox"><b>VCP · ${vst(v)}</b>수축 ${v.n}회(${v.d.map(x=>x.toFixed(1)+'%').join(' → ')}), 베이스 ${v.len}거래일. 피벗 ${fmt(v.piv)}(현재가 ${pct(v.gap)}), 손절 기준 ${fmt(v.stop)}(피벗 대비 −${v.risk}%). 최근 거래량은 평소의 ${v.vd.toFixed(2)}배${v.bo?`, 돌파한 날 거래량은 ${v.bo.toFixed(2)}배`:''}.</div>`:'<div class="none" style="margin-top:8px;font-size:13px">지금은 VCP 조건에 맞는 수축 패턴이 없습니다.</div>')}
+  else $('dmn').innerHTML='';
   const sg=segs(X);$('dsg').innerHTML=[0,1,2,3].map(k=>{const a=sg[k];if(!a.length)return`<div class="sgc c${k}"><div class="k">${S[k]}</div><div class="v">—</div><div class="x">기록 없음</div></div>`;
     const av=a.reduce((p,q)=>p+q.r,0)/a.length,dd=a.reduce((p,q)=>p+q.d,0)/a.length;return`<div class="sgc c${k}"><div class="k">${S[k]}</div><div class="v num ${cl(av)}">${pct(av)}</div><div class="x num">${a.length}번 · 평균 ${Math.round(dd)}일${a.some(q=>q.open)?' · 진행 중 포함':''}</div></div>`}).join('');
   $('ovl').classList.add('on');draw();$('dx').focus()}
-function draw(hi){if(!cur)return;const{r,X}=cur,c=X.c,n=c.length,[x,w,h]=prep($('dch'));
-  const lv=Object.entries(r.lv||{}).filter(([k,v])=>v.px!=null);const all=c.concat(lv.map(([k,v])=>v.px).filter(v=>v<Math.max(...c)*1.25&&v>Math.min(...c)*.75));
+function draw(hi){if(!cur)return;const{r,X}=cur,c=X.c,n=c.length,[x,w,h]=prep($('dch')),W=Math.max(20,Math.min(cur.win||n,n)),i0=n-W,cv=c.slice(i0);
+  const lv=Object.entries(r.lv||{}).filter(([k,v])=>v.px!=null),cmx=Math.max(...cv),cmn=Math.min(...cv),inb=v=>v!=null&&v<cmx*1.25&&v>cmn*.75;
+  const MN=D.key==='us'&&!r.idx,vc=MN?r.vcp:null,F0=X.p?X.p.concat(c):c,o0=F0.length-n,mav=k=>{const o=new Array(n).fill(null);let t=0;for(let i=0;i<F0.length;i++){t+=F0[i];if(i>=k)t-=F0[i-k];if(i>=k-1&&i>=o0)o[i-o0]=t/k}return o};
+  const MAS=MN&&X.p?[[50,'#12B886'],[150,'#845EF7'],[200,'#868E96']].map(([k,col])=>[k,col,mav(k)]):[];
+  const all=cv.concat(lv.map(([k,v])=>v.px).filter(inb),MAS.flatMap(m=>m[2].slice(i0).filter(inb)),vc?[vc.piv,vc.stop].filter(inb):[]);
   const lo=Math.min(...all)*.98,hiV=Math.max(...all)*1.02,pl=2,pr=2,pt=8,pb=24;
-  const Xp=i=>pl+i/(n-1)*(w-pl-pr),Y=v=>pt+(hiV-v)/(hiV-lo)*(h-pt-pb);
-  let a=0;for(let i=1;i<=n;i++)if(i===n||X.s[i]!==X.s[a]){const x0=Xp(a),x1=Xp(Math.min(i,n-1));x.globalAlpha=.1;x.fillStyle=css('--s'+X.s[a]);x.fillRect(x0,pt,x1-x0,h-pt-pb);x.globalAlpha=1;x.fillRect(x0,h-pb+2,Math.max(1,x1-x0-1),4);a=i}
+  const Xp=i=>pl+(i-i0)/(W-1)*(w-pl-pr),Y=v=>pt+(hiV-v)/(hiV-lo)*(h-pt-pb);
+  let a=i0;for(let i=i0+1;i<=n;i++)if(i===n||X.s[i]!==X.s[a]){const x0=Xp(a),x1=Xp(Math.min(i,n-1));x.globalAlpha=.1;x.fillStyle=css('--s'+X.s[a]);x.fillRect(x0,pt,x1-x0,h-pt-pb);x.globalAlpha=1;x.fillRect(x0,h-pb+2,Math.max(1,x1-x0-1),4);a=i}
   x.font='11px '+css('--font');x.fillStyle=css('--ink3');
-  [0,.5,1].forEach(f=>{const i=Math.round(f*(n-1));x.textAlign=f===0?'left':f===1?'right':'center';x.fillText(X.d[i].replace('-','/'),Xp(i),h-4)});x.textAlign='left';
+  [0,.5,1].forEach(f=>{const i=i0+Math.round(f*(W-1));x.textAlign=f===0?'left':f===1?'right':'center';x.fillText(X.d[i].replace('-','/'),Xp(i),h-4)});x.textAlign='left';
   x.setLineDash([4,4]);x.strokeStyle=css('--ink3');x.lineWidth=1;lv.forEach(([k,v])=>{const y=Y(v.px);if(y<pt||y>h-pb)return;x.beginPath();x.moveTo(pl,y);x.lineTo(w-pr,y);x.stroke();x.fillText(`${k} ${fmt(v.px)}`,pl+4,y-5)});x.setLineDash([]);
   const ma=[];let sm=0;for(let i=0;i<n;i++){sm+=c[i];if(i>=20)sm-=c[i-20];ma[i]=i>=19?sm/20:null}
-  x.beginPath();let on=false;ma.forEach((v,i)=>{if(v==null)return;on?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v));on=true});x.strokeStyle=css('--accent');x.lineWidth=1.3;x.stroke();
-  x.fillStyle=css('--accent');x.textAlign='right';x.fillText('20일선',w-pr-4,pt+11);x.textAlign='left';
-  x.beginPath();c.forEach((v,i)=>i?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v)));x.strokeStyle=css('--ink');x.lineWidth=2;x.lineJoin='round';x.stroke();
+  x.beginPath();let on=false;ma.forEach((v,i)=>{if(v==null||i<i0)return;on?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v));on=true});x.strokeStyle=css('--accent');x.lineWidth=1.3;x.stroke();
+  if(MAS.length){x.save();x.beginPath();x.rect(pl,pt,w-pl-pr,h-pt-pb);x.clip();MAS.forEach(([k,col,m])=>{x.beginPath();let o=false;m.forEach((v,i)=>{if(v==null||i<i0)return;o?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v));o=true});x.strokeStyle=col;x.lineWidth=1.1;x.stroke()});x.restore()}
+  x.font='11px '+css('--font');x.textAlign='right';let lx=w-pr-4;[[20,css('--accent')]].concat(MAS).reverse().forEach(([k,col])=>{const t=k+'일선';x.fillStyle=col;x.fillText(t,lx,pt+11);lx-=x.measureText(t).width+9});x.textAlign='left';
+  x.beginPath();for(let i=i0;i<n;i++)i>i0?x.lineTo(Xp(i),Y(c[i])):x.moveTo(Xp(i),Y(c[i]));x.strokeStyle=css('--ink');x.lineWidth=2;x.lineJoin='round';x.stroke();
+  if(vc){x.font='11px '+css('--font');x.save();x.beginPath();x.rect(pl,pt,w-pl-pr,h-pt-pb);x.clip();
+    vc.pts.forEach(([ia,pa,ib,pb2],i)=>{if(ib<i0)return;x.setLineDash([3,3]);x.lineWidth=1.4;x.strokeStyle=css('--ink2');x.beginPath();x.moveTo(Xp(ia),Y(pa));x.lineTo(Xp(ib),Y(pb2));x.stroke();x.setLineDash([]);
+      [[ia,pa],[ib,pb2]].forEach(([q,v])=>{x.beginPath();x.arc(Xp(q),Y(v),2.6,0,7);x.fillStyle=css('--ink2');x.fill()});
+      if(W<=130){x.fillStyle=css('--ink2');x.textAlign='center';x.fillText('−'+vc.d[i].toFixed(0)+'%',Math.min(w-pr-18,Math.max(pl+18,Xp(ib))),Math.min(h-pb-4,Y(pb2)+14))}});
+    const xa=Math.max(pl,Xp(vc.pts[vc.pts.length-1][0]));[[vc.piv,'--up','피벗 ',-6],[vc.stop,'--dn','손절 ',14]].forEach(([v,cn,t,dy])=>{if(!inb(v))return;const y=Y(v),tx=t+fmt(v),tw=x.measureText(tx).width,lx2=Math.max(pl+2,Math.min(w-pr-tw-8,xa-tw-10));
+      x.strokeStyle=css(cn);x.lineWidth=1.4;x.beginPath();x.moveTo(xa,y);x.lineTo(w-pr,y);x.stroke();
+      x.globalAlpha=.85;x.fillStyle=css('--card');x.fillRect(lx2-3,y-8,tw+6,16);x.globalAlpha=1;x.fillStyle=css(cn);x.textAlign='left';x.textBaseline='middle';x.fillText(tx,lx2,y+1);x.textBaseline='alphabetic'});
+    x.restore();x.textAlign='left'}
   const F=css('--font'),dd=i=>X.d[i].replace('-','/'),A=cur.a,B=cur.b,meas=A!=null&&B!=null&&A!==B;
   const box=(bx,by,bw,bh,fill,stroke)=>{x.beginPath();x.roundRect?x.roundRect(bx,by,bw,bh,8):x.rect(bx,by,bw,bh);x.fillStyle=fill;x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=1;x.stroke()}};
   if(meas){const i0=Math.min(A,B),i1=Math.max(A,B),chg=(c[i1]/c[i0]-1)*100,col=css(chg>=0?'--up':'--dn');
@@ -385,27 +444,28 @@ function draw(hi){if(!cur)return;const{r,X}=cur,c=X.c,n=c.length,[x,w,h]=prep($(
       x.fillStyle=css('--s'+X.s[hi]);x.fillText(L3,tx+12,ty+57)}
     $('rd').textContent=cur.mtxt||`${dd(hi)}  ${fmt(c[hi])}  ${sn}${gp?'  이격도 '+gp:''}`}
   else $('rd').textContent=cur.mtxt||HINT;
-  cur.geo={pl,pr,w,n};cur.ma=ma;drawG(hi);drawR(hi)}
+  cur.geo={pl,pr,w,n,i0,W};cur.ma=ma;drawG(hi);drawR(hi)}
 function drawR(hi){const el=$('rch'),L=cur.rsl;if(!L){el.style.display='none';return}el.style.display='block';
-  const{X,r}=cur,n=X.c.length,[x,w,h]=prep(el),vs=L.filter(v=>v!=null),mn=Math.min(...vs),mx=Math.max(...vs),pad=(mx-mn)*.1||1,pl=2,pr=2,pt=22,pb=6,Xp=i=>pl+i/(n-1)*(w-pl-pr),Y=v=>pt+(mx+pad-v)/(mx-mn+2*pad)*(h-pt-pb),F=css('--font');
-  if(cur.a!=null&&cur.b!=null&&cur.a!==cur.b){const i0=Math.min(cur.a,cur.b),i1=Math.max(cur.a,cur.b);x.globalAlpha=.09;x.fillStyle=css(X.c[i1]>=X.c[i0]?'--up':'--dn');x.fillRect(Xp(i0),pt,Xp(i1)-Xp(i0),h-pt-pb);x.globalAlpha=1}
-  x.beginPath();let on=false;L.forEach((v,i)=>{if(v==null)return;on?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v));on=true});x.strokeStyle=css('--s1');x.lineWidth=1.8;x.lineJoin='round';x.stroke();
-  const k=hi!=null&&L[hi]!=null?hi:n-1,rv=r.rsh?r.rsh[k]:0,off=(L[n-1]/mx-1)*100,t='RS선 (종목 ÷ '+D.idx[0].n+')';
+  const{X,r}=cur,n=X.c.length,{i0,W}=cur.geo,[x,w,h]=prep(el),all=L.filter(v=>v!=null),vs=L.slice(i0).filter(v=>v!=null);if(!vs.length)return;
+  const mn=Math.min(...vs),mx=Math.max(...vs),mxA=Math.max(...all),pad=(mx-mn)*.1||1,pl=2,pr=2,pt=22,pb=6,Xp=i=>pl+(i-i0)/(W-1)*(w-pl-pr),Y=v=>pt+(mx+pad-v)/(mx-mn+2*pad)*(h-pt-pb),F=css('--font');
+  if(cur.a!=null&&cur.b!=null&&cur.a!==cur.b){const j0=Math.min(cur.a,cur.b),j1=Math.max(cur.a,cur.b);x.globalAlpha=.09;x.fillStyle=css(X.c[j1]>=X.c[j0]?'--up':'--dn');x.fillRect(Xp(j0),pt,Xp(j1)-Xp(j0),h-pt-pb);x.globalAlpha=1}
+  x.beginPath();let on=false;L.forEach((v,i)=>{if(v==null||i<i0)return;on?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v));on=true});x.strokeStyle=css('--s1');x.lineWidth=1.8;x.lineJoin='round';x.stroke();
+  const k=hi!=null&&L[hi]!=null?hi:n-1,rv=r.rsh?r.rsh[k]:0,off=(L[n-1]/mxA-1)*100,t='RS선 (종목 ÷ '+D.idx[0].n+')';
   x.font='600 12px '+F;x.fillStyle=css('--ink');x.textAlign='left';x.fillText(t,pl+2,13);const tw=x.measureText(t).width;
   if(rv){x.fillStyle=css(rv>=80?'--up':rv<=20?'--dn':'--ink2');x.fillText('RS '+rv,pl+tw+12,13)}
   x.font='11px '+F;x.textAlign='right';x.fillStyle=css(off>-2?'--up':'--ink3');x.fillText(off>-.05?'RS선 1년 최고':'RS선 1년 최고 대비 '+pct(off),w-pr-2,13);x.textAlign='left';
   if(hi!=null&&L[hi]!=null){x.strokeStyle=css('--ink3');x.lineWidth=1;x.beginPath();x.moveTo(Xp(hi),pt);x.lineTo(Xp(hi),h-pb);x.stroke();x.beginPath();x.arc(Xp(hi),Y(L[hi]),4,0,7);x.fillStyle=css('--s1');x.fill()}}
-function drawG(hi){const{X,ma}=cur,c=X.c,n=c.length,[x,w,h]=prep($('gch'));const g=c.map((v,i)=>ma[i]?v/ma[i]*100:null),vs=g.filter(v=>v!=null);if(!vs.length)return;
-  const lo=Math.min(96,...vs)-1,hiV=Math.max(104,...vs)+1,pl=2,pr=2,pt=20,pb=6,Xp=i=>pl+i/(n-1)*(w-pl-pr),Y=v=>pt+(hiV-v)/(hiV-lo)*(h-pt-pb),y0=Y(100);
-  const path=()=>{x.beginPath();let on=false,f=0,l=0;g.forEach((v,i)=>{if(v==null)return;if(!on){f=i;on=true;x.moveTo(Xp(i),Y(v))}else x.lineTo(Xp(i),Y(v));l=i});return[f,l]};
+function drawG(hi){const{X,ma}=cur,c=X.c,n=c.length,{i0,W}=cur.geo,[x,w,h]=prep($('gch'));const g=c.map((v,i)=>ma[i]?v/ma[i]*100:null),vs=g.slice(i0).filter(v=>v!=null);if(!vs.length)return;
+  const lo=Math.min(96,...vs)-1,hiV=Math.max(104,...vs)+1,pl=2,pr=2,pt=20,pb=6,Xp=i=>pl+(i-i0)/(W-1)*(w-pl-pr),Y=v=>pt+(hiV-v)/(hiV-lo)*(h-pt-pb),y0=Y(100);
+  const path=()=>{x.beginPath();let on=false,f=0,l=0;g.forEach((v,i)=>{if(v==null||i<i0)return;if(!on){f=i;on=true;x.moveTo(Xp(i),Y(v))}else x.lineTo(Xp(i),Y(v));l=i});return[f,l]};
   [['--up',pt,y0-pt],['--dn',y0,h-pb-y0]].forEach(([col,ry,rh])=>{x.save();x.beginPath();x.rect(0,ry,w,rh);x.clip();const[f,l]=path();x.lineTo(Xp(l),y0);x.lineTo(Xp(f),y0);x.closePath();x.globalAlpha=.14;x.fillStyle=css(col);x.fill();x.globalAlpha=1;path();x.strokeStyle=css(col);x.lineWidth=1.6;x.lineJoin='round';x.stroke();x.restore()});
   x.strokeStyle=css('--ink3');x.lineWidth=1;x.setLineDash([4,4]);x.beginPath();x.moveTo(pl,y0);x.lineTo(w-pr,y0);x.stroke();x.setLineDash([]);
   const k=hi!=null&&g[hi]!=null?hi:n-1,mx=Math.max(...vs),mn=Math.min(...vs);x.font='600 12px '+css('--font');x.fillStyle=css('--ink');x.textAlign='left';x.fillText('20일선 이격도',pl+2,13);
-  x.fillStyle=css(g[k]>=100?'--up':'--dn');x.fillText(g[k].toFixed(1),pl+84,13);x.font='11px '+css('--font');x.fillStyle=css('--ink3');x.textAlign='right';x.fillText(`1년 최고 ${mx.toFixed(1)} · 최저 ${mn.toFixed(1)}`,w-pr-2,13);x.fillText('100',w-pr-2,y0-4);x.textAlign='left';
-  if(cur.a!=null&&cur.b!=null&&cur.a!==cur.b){const i0=Math.min(cur.a,cur.b),i1=Math.max(cur.a,cur.b);x.globalAlpha=.09;x.fillStyle=css(c[i1]>=c[i0]?'--up':'--dn');x.fillRect(Xp(i0),pt,Xp(i1)-Xp(i0),h-pt-pb);x.globalAlpha=1}
+  x.fillStyle=css(g[k]>=100?'--up':'--dn');x.fillText(g[k].toFixed(1),pl+84,13);x.font='11px '+css('--font');x.fillStyle=css('--ink3');x.textAlign='right';x.fillText(`기간 최고 ${mx.toFixed(1)} · 최저 ${mn.toFixed(1)}`,w-pr-2,13);x.fillText('100',w-pr-2,y0-4);x.textAlign='left';
+  if(cur.a!=null&&cur.b!=null&&cur.a!==cur.b){const j0=Math.min(cur.a,cur.b),j1=Math.max(cur.a,cur.b);x.globalAlpha=.09;x.fillStyle=css(c[j1]>=c[j0]?'--up':'--dn');x.fillRect(Xp(j0),pt,Xp(j1)-Xp(j0),h-pt-pb);x.globalAlpha=1}
   if(hi!=null&&g[hi]!=null){x.strokeStyle=css('--ink3');x.beginPath();x.moveTo(Xp(hi),pt);x.lineTo(Xp(hi),h-pb);x.stroke();x.beginPath();x.arc(Xp(hi),Y(g[hi]),4,0,7);x.fillStyle=css(g[hi]>=100?'--up':'--dn');x.fill()}}
 const HINT='차트에 마우스를 올리면 그날 주가가 나오고, 누른 채 끌면 그 구간의 수익률이 나옵니다.';
-const idxAt=(el,e)=>{const g=cur.geo,rx=e.clientX-el.getBoundingClientRect().left;return Math.max(0,Math.min(g.n-1,Math.round((rx-g.pl)/(g.w-g.pl-g.pr)*(g.n-1))))};
+const idxAt=(el,e)=>{const g=cur.geo,rx=e.clientX-el.getBoundingClientRect().left;return g.i0+Math.max(0,Math.min(g.W-1,Math.round((rx-g.pl)/(g.w-g.pl-g.pr)*(g.W-1))))};
 ['dch','gch','rch'].forEach(id=>{const el=$(id);
   el.addEventListener('pointerdown',e=>{if(!cur?.geo)return;const i=idxAt(el,e);cur.a=cur.b=i;cur.drag=true;try{el.setPointerCapture(e.pointerId)}catch(_){}draw(i)});
   el.addEventListener('pointermove',e=>{if(!cur?.geo)return;const i=idxAt(el,e);if(cur.drag)cur.b=i;draw(i)});
@@ -418,6 +478,9 @@ document.addEventListener('click',e=>{
   if(b.closest('#mkt')&&d.m){location.hash=d.m;if(d.m!==st.m)load(d.m);return}
   if('set' in d){st.set=d.set||null;st.lim=20;return render()}
   if('tab' in d){st.tab=+d.tab;st.lim=20;st.q='';$('q').value='';render();if(b.classList.contains('tile'))$('tabs').scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(d.win&&cur){cur.win=+d.win;cur.a=cur.b=null;[...$('per').children].forEach(q=>q.setAttribute('aria-pressed',q===b));return draw()}
+  if(d.vcpall){st.vcpAll=!st.vcpAll;return render()}
+  if(d.ttall){st.ttAll=!st.ttAll;return render()}
   if(d.lead){st.lead=!st.lead;return render()}
   if(d.pkrs){st.pkRS=!st.pkRS;return render()}
   if(d.mv){st.mv[d.mv]=!st.mv[d.mv];return render()}
