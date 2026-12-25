@@ -138,6 +138,27 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
 .tt8 small{color:var(--ink3);font-size:12px;margin-left:4px}
 .vbox{margin-top:10px;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.6;background:var(--fill)}
 .vbox b{margin-right:6px}
+.ct{--ctc:minmax(0,1fr) 92px 78px 56px 56px 112px 62px}
+.cr{display:grid;grid-template-columns:var(--ctc);gap:10px;align-items:center;width:100%;padding:9px 6px;border-radius:12px}
+button.cr:hover{background:var(--fill)}
+.cr>*{min-width:0}
+.cr .nm{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr .sb{font-size:12px;color:var(--ink3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr .sb span{font-weight:600}
+.cr .c3,.cr .c4,.cr .c6{text-align:right;font-weight:600;font-size:14.5px}
+.cr .ok{color:var(--s0)}.cr .dim{color:var(--ink3)}
+.cr .chip{font-size:11.5px;padding:2px 7px}
+.ch0{padding:2px 6px 8px;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:2px}
+.ch0 button{font-size:12.5px;font-weight:600;color:var(--ink3)}
+.ch0 button:hover{color:var(--ink)}
+.ch0 button[aria-pressed=true]{color:var(--ink)}
+.ch0 button[aria-pressed=true]::after{content:" ▾"}
+.nw{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;background:var(--up);color:#fff;vertical-align:1px}
+@media(max-width:760px){.ct{--ctc:78px 74px minmax(0,1fr)}.cr{row-gap:5px}.cr .c0{grid-column:1/-1}.cr .c3,.cr .c4,.cr .c5,.cr .c1 .sb,.cr .c2 .sb{display:none}.cr .c6{text-align:right}}
+.fold.shut>:not(.hd){display:none}
+.fold.shut>.hd{margin-bottom:0!important}
+.fold.shut .pill{display:none}
+.fold>.hd h2{margin-right:auto}
 .rsb{display:inline-block;padding:2px 7px;border-radius:8px;font-size:12.5px;font-weight:700;background:var(--fill);color:var(--ink2);white-space:nowrap}
 .rsb.h{background:color-mix(in srgb,var(--up) 13%,transparent);color:var(--up)}
 .rsb.l{background:color-mix(in srgb,var(--dn) 13%,transparent);color:var(--dn)}
@@ -205,18 +226,20 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
 .sgc .v{font-size:19px;font-weight:700;letter-spacing:-.5px}
 .sgc .x{font-size:12px;color:var(--ink3)}
 </style>
-<div class="card"><div class="hd"><h2>주도주<small>RS 90 이상이면서 봄 확정 또는 여름 · RS는 최근 6개월 수익률 순위(99가 최상위)</small></h2></div><div class="list" id="lead"></div><div id="leadmore"></div></div>
-<div class="card" id="mncard"><div class="hd" style="margin-bottom:12px"><h2>미너비니 스크린<small>추세 템플릿 8개 조건과 VCP(변동성 수축) 패턴 · 패턴 감지는 규칙으로 찾은 근사치</small></h2></div>
+<div class="card" id="candcard"><div class="hd" style="margin-bottom:12px"><h2>오늘의 후보<small id="candsub"></small></h2><div class="seg sm" id="candthr" role="group" aria-label="RS 기준"><button data-thr="90">RS 90 이상</button><button data-thr="80">RS 80 이상</button></div></div>
   <div class="mkt" id="mkst"></div>
-  <div class="mn"><div><h3 class="mnh">VCP 후보<small id="vcpn"></small></h3><div id="vcpl"></div><div id="vcpmore"></div></div>
-    <div><h3 class="mnh">추세 템플릿 8/8 통과<small id="ttcnt"></small></h3><div id="ttl"></div><div id="ttmore"></div></div></div></div>
-<div class="card"><div class="hd" style="margin-bottom:12px"><h2>오늘 볼 종목<small>국면과 20일선 이격도를 묶어 추린 참고 목록</small></h2><button class="pill" id="pkrs" data-pkrs="1" aria-pressed="false">RS 80 이상만</button></div><div class="picks" id="picks"></div></div>
+  <div class="ct" id="cand"></div><div id="candmore"></div>
+  <p class="none" id="candnote" style="margin:14px 2px 0;font-size:12.5px;line-height:1.6"></p></div>
 <div class="card" id="watchcard"><div class="hd"><h2>관심 종목</h2><a class="link" id="edit" target="_blank" rel="noopener">＋ 추가·편집</a></div><div class="list" id="watch"></div></div>
 <div class="card"><h2>국면이 바뀐 종목<small id="mvsub"></small></h2><div id="moves"></div></div>
 <div class="card"><div class="hd"><div class="tabs" id="tabs" role="group" aria-label="국면"></div>
     <select class="sort" id="sort" aria-label="정렬"><option value="age">최근 진입 순</option><option value="rs">RS 높은 순</option><option value="ttn">추세 템플릿 통과 순</option><option value="d1">1일 등락률 순</option><option value="d20">20일 등락률 순</option><option value="g20">20일선 이격도 높은 순</option><option value="g20l">20일선 이격도 낮은 순</option><option value="p">확률 높은 순</option><option value="n">이름 순</option></select></div>
   <div class="none" id="tabsub" style="margin:2px 6px 6px"></div>
   <div class="list" id="list"></div><div id="listmore"></div></div>
+<div class="card fold shut" id="mncard"><div class="hd" style="margin-bottom:12px"><h2>미너비니 스크린<small>추세 템플릿 8개 조건과 VCP 패턴 · 6년 검증에서 VCP 돌파는 평균과 차이가 없어 참고용</small></h2><button class="link" data-fold="mncard">펼치기</button></div>
+  <div class="mn"><div><h3 class="mnh">VCP 후보<small id="vcpn"></small></h3><div id="vcpl"></div><div id="vcpmore"></div></div>
+    <div><h3 class="mnh">추세 템플릿 8/8 통과<small id="ttcnt"></small></h3><div id="ttl"></div><div id="ttmore"></div></div></div></div>
+<div class="card fold shut" id="pkcard"><div class="hd" style="margin-bottom:12px"><h2>오늘 볼 종목<small>국면이 바뀌기 직전인 종목 · 참고용</small></h2><button class="pill" id="pkrs" data-pkrs="1" aria-pressed="false">RS 80 이상만</button><button class="link" data-fold="pkcard">펼치기</button></div><div class="picks" id="picks"></div></div>
 <div class="card"><h2>섹터별 국면<small>섹터를 누르면 종목이 펼쳐지고, 종목을 누르면 상세가 나옵니다</small></h2><div id="sectors"></div></div>
 <div class="card"><h2>국면 성적표<small id="stsub"></small></h2><div id="stats"></div><p class="none" style="margin:12px 0 0;font-size:12.5px;line-height:1.6">신호가 난 날 종가에 샀다고 가정한 뒤의 수익률입니다. 최근 1년 기록만으로 계산해 표본이 작고 그 기간 장세가 그대로 반영돼 있어, 앞으로도 같다는 뜻은 아닙니다.</p></div>
 <p class="none" id="foot" style="margin:6px 6px 0;line-height:1.6;font-size:12.5px"></p>
@@ -271,13 +294,13 @@ const cl=v=>v>0?'up':v<0?'dn':'';
 const gap=v=>v==null?'—':v.toFixed(1);
 const md=d=>d.slice(5).replace('-','/');
 const cache={};let D=null;
-const st={m:'us',set:null,tab:0,sector:'',q:'',sort:'age',lim:20,secAll:false,pk:{},mv:{},secOpen:null,lead:false,pkRS:false,vcpAll:false,ttAll:false,maOn:{}};
+const st={m:'us',set:null,tab:0,sector:'',q:'',sort:'age',lim:20,secAll:false,pk:{},mv:{},secOpen:null,cthr:90,csort:'rs',candAll:false,pkRS:false,vcpAll:false,ttAll:false,maOn:{}};
 const disp=r=>D.key==='us'?(r.kr||r.n):r.n;
 const fmt=v=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:D.dec});
 const chip=(s,sc)=>`<span class="chip c${s}">${S[s]}${s===0?(sc?' 확정':' 미확정'):''}</span>`;
 
 async function load(m){
-  if(!cache[m]){const r=await fetch(`data/${m}.json`);cache[m]=await r.json();cache[m].by={};cache[m].rows.concat(cache[m].idx).forEach(x=>{cache[m].by[x.t]=x;const c=cache[m].detail[x.t]?.c;if(c&&c.length>=25){const m=k=>c.slice(c.length-20-k,c.length-k).reduce((p,q)=>p+q,0)/20;x.g20=c[c.length-1]/m(0)*100;x.up20=m(0)>m(5)}});calcRS(cache[m]);cache[m].rows.forEach(r=>{if(r.tt){r.tt8=[...r.tt].map(x=>x==='1').concat(r.rs>=70);r.ttn=r.tt8.filter(Boolean).length}})}
+  if(!cache[m]){const r=await fetch(`data/${m}.json`);cache[m]=await r.json();cache[m].by={};cache[m].rows.concat(cache[m].idx).forEach(x=>{cache[m].by[x.t]=x;const c=cache[m].detail[x.t]?.c;if(c&&c.length>=25){const m=k=>c.slice(c.length-20-k,c.length-k).reduce((p,q)=>p+q,0)/20;x.g20=c[c.length-1]/m(0)*100;x.up20=m(0)>m(5)}});calcRS(cache[m]);cache[m].rows.forEach(r=>{if(r.tt){r.tt8=[...r.tt].map(x=>x==='1').concat(r.rs>=70);r.ttn=r.tt8.filter(Boolean).length}const X=cache[m].detail[r.t];[90,80].forEach(th=>{let k=0;if(X&&r.rsh){const n=X.s.length;while(k<60){const i=n-1-k,q=X.s[i];if(!((q==='1'||(q==='0'&&X.f[i]==='1'))&&r.rsh[i]>=th))break;k++}}r['cd'+th]=k})})}
   D=cache[m];Object.assign(st,{m,set:null,sector:'',lim:20,secAll:false});
   [...$('mkt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   const secs=[...new Set(D.rows.map(r=>r.sec))].sort((a,b)=>a.localeCompare(b,'ko'));
@@ -290,6 +313,9 @@ function calcRS(M){const H=126,U=new Map();M.rows.forEach(r=>{const c=M.detail[r
     a.sort((p,q)=>p[0]-q[0]);a.forEach(([v,u,i],j)=>{u[i]=Math.max(1,Math.min(99,Math.round((j+.5)/a.length*100)))})}
   U.forEach((u,r)=>{const n=u.length;r.rsh=u;r.rs=u[n-1]||null;r.rs0=u[n-22]||null;r.rsd=r.rs&&r.rs0?r.rs-r.rs0:null})}
 const vst=v=>v.st==='out'?(v.bd?`돌파 ${v.bd}일째`:'오늘 돌파'):v.st==='near'?'피벗 근접':'수축 중';
+// 6년 검증(신호 다음 날 종가 매수, 60거래일 뒤, 같은 날 전체 종목 평균 대비). 지금 지수 구성 종목만으로 계산한 값
+const VAL={us:{per:'2021.12~2026.12',r90:3.7,r80:-0.7,up:4.2,dn:3.0,p10:19},kr:{per:'2021.9~2026.12',r90:5.3,r80:3.4,up:8.4,dn:2.1,p10:31}};
+const pp=v=>(v>0?'+':'−')+Math.abs(v).toFixed(1)+'%p';
 const rsb=r=>r.rs?`<span class="rsb ${r.rs>=80?'h':r.rs<=20?'l':''} num">RS ${r.rs}</span>`:'';
 const rsdl=r=>r.rsd==null?'':`<span class="num ${cl(r.rsd)}">${r.rsd>0?'+':r.rsd<0?'−':''}${Math.abs(r.rsd)}</span>`;
 function fullD(X){if(X._fd)return X._fd;let y=+X.d0.slice(0,4),p=X.d0.slice(5);return X._fd=X.d.map(d=>{if(d<p)y++;p=d;return y+'-'+d})}
@@ -320,12 +346,17 @@ function render(){
   $('mvsub').textContent=days.length?`최근 3거래일 (${md(days[0])}~${md(days[days.length-1])})`:'';
   $('moves').innerHTML=T.map(([f,t])=>{const xs=mv.filter(([r,e])=>e.f===f&&e.to===t).sort((a,b)=>(b[0].w-a[0].w)||(a[1].d<b[1].d?1:-1));if(!xs.length)return'';const ti=S.indexOf(t);
     return`<div class="mv"><div class="t"><i class="c${S.indexOf(f)}">${f}</i> → <i class="c${ti}">${t}</i><small>${xs.length}</small></div><div class="tags">${xs.slice(0,st.mv[f+t]?999:10).map(([r])=>`<button class="tag c${ti} ${r.w?'w':''}" data-t="${esc(r.t)}">${esc(disp(r))}</button>`).join('')}${xs.length>10?`<button class="tag tgm" data-mv="${f+t}">${st.mv[f+t]?'접기':`외 ${xs.length-10}종목 더 보기`}</button>`:''}</div></div>`}).join('')||'<div class="none">최근 3거래일에 바뀐 종목이 없습니다.</div>';
-  const LD=P.filter(r=>r.rs>=90&&(r.s===1||(r.s===0&&r.sc))).sort((a,b)=>(b.w-a.w)||b.rs-a.rs||(b.rsd??0)-(a.rsd??0));
-  $('lead').innerHTML=LD.slice(0,st.lead?999:10).map(r=>row(r,true)).join('')||'<div class="none">지금은 조건에 맞는 종목이 없습니다.</div>';
-  $('leadmore').innerHTML=LD.length>10?`<button class="more" data-lead="1">${st.lead?'접기':`외 ${LD.length-10}종목 더 보기`}</button>`:'';
-  $('mncard').style.display=D.key==='us'?'':'none';
-  if(D.key==='us'){const ix=D.idx[0],bl=D.breadth.bull,ms=ix.s===1||(ix.s===0&&ix.sc)?['매수를 볼 수 있는 구간',0]:ix.s===3?['관망 구간',3]:['주의 구간',2];
-    $('mkst').className='mkt c'+ms[1];$('mkst').innerHTML=`<b>시장 상태 · ${ms[0]}</b>${esc(ix.n)} ${S[ix.s]}${ix.s===0?(ix.sc?' 확정':' 미확정'):''} ${ix.age}일째, 오르는 국면 종목 비중 ${bl[bl.length-1].toFixed(1)}%. 미너비니 방식은 지수가 상승 추세일 때만 새로 사는 것을 전제로 합니다.`;
+  const thr=st.cthr,cdk='cd'+thr,ck=st.csort,VV=VAL[D.key],CL=P.filter(r=>r[cdk]>0);
+  const cs={rs:(a,b)=>b.rs-a.rs||(b.rsd??0)-(a.rsd??0),cd:(a,b)=>a[cdk]-b[cdk]||b.rs-a.rs,s:(a,b)=>a.s-b.s||a.age-b.age,ttn:(a,b)=>(b.ttn??-1)-(a.ttn??-1)||b.rs-a.rs,g:(a,b)=>(b.g20??0)-(a.g20??0),v:(a,b)=>(!!b.vcp-!!a.vcp)||b.rs-a.rs,d1:(a,b)=>(b.d1??-99)-(a.d1??-99)}[ck];
+  CL.sort((a,b)=>(b.w-a.w)||cs(a,b));
+  [...$('candthr').children].forEach(q=>q.setAttribute('aria-pressed',+q.dataset.thr===thr));
+  $('candsub').textContent=`${CL.length}종목 · 오늘 새로 ${CL.filter(r=>r[cdk]===1).length} · RS ${thr} 이상이면서 봄 확정 또는 여름`;
+  $('cand').innerHTML=`<div class="cr ch0">${[['cd','종목 · 새 후보 순'],['s','국면'],['rs','RS'],['ttn','템플릿'],['g','이격도'],['v','VCP'],['d1','등락']].map(([k,t],i)=>`<button data-csort="${k}" class="c${i}" aria-pressed="${ck===k}">${t}</button>`).join('')}</div>`
+    +(CL.slice(0,st.candAll?999:15).map(r=>{const v=r.vcp;return`<button class="cr" data-t="${esc(r.t)}"><span class="c0"><div class="nm">${r.w?'<span style="color:var(--s1)">★</span> ':''}${esc(disp(r))}${r[cdk]===1?'<span class="nw">NEW</span>':''}</div><div class="sb">${esc(D.key==='us'?r.t+' · ':'')}${esc(r.sec)}${r.mids?.[0]?' · '+esc(r.mids[0]):''} · 후보 ${r[cdk]>=60?'60일 넘음':r[cdk]+'일째'}</div></span><span class="c1">${chip(r.s,r.sc)}<div class="sb num">${r.age}일째</div></span><span class="c2">${rsb(r)}<div class="sb">${rsdl(r)}</div></span><span class="c3 num ${r.ttn===8?'ok':r.ttn>=6?'':'dim'}">${r.ttn!=null?r.ttn+'/8':'—'}</span><span class="c4 num ${cl((r.g20??100)-100)}">${gap(r.g20)}</span><span class="c5">${v?`<span class="chip c${v.st==='out'?1:v.st==='near'?0:3}">${vst(v)}</span><div class="sb num">피벗 ${pct(v.gap)}</div>`:'<span class="dim">—</span>'}</span><span class="c6 num ${cl(r.d1)}">${pct(r.d1)}</span></button>`}).join('')||'<div class="none" style="padding:12px 6px">지금은 조건에 맞는 종목이 없습니다.</div>');
+  $('candmore').innerHTML=CL.length>15?`<button class="more" data-candall="1">${st.candAll?'접기':`외 ${CL.length-15}종목 더 보기`}</button>`:'';
+  $('candnote').textContent=`6년 검증(${VV.per}): RS 90 이상이면서 봄 확정·여름이던 종목은 60거래일 뒤 같은 날 전체 종목 평균보다 ${pp(VV.r90)} 높았고, RS 80~89는 ${pp(VV.r80)}였습니다. 다만 절반 넘는 종목은 평균에 못 미쳤고 열에 하나는 ${VV.p10}% 넘게 빠졌습니다. 지금 지수에 있는 종목만으로 계산해 실제보다 좋게 나왔을 수 있습니다. VCP와 눌림목은 검증에서 평균과 차이가 없어 순위에 넣지 않고 참고로만 표시합니다.`;
+  {const ix=D.idx[0],bl=D.breadth.bull,ms=ix.s===1||(ix.s===0&&ix.sc)?['매수를 볼 수 있는 구간',0]:ix.s===3?['관망 구간',3]:['주의 구간',2];
+    $('mkst').className='mkt c'+ms[1];$('mkst').innerHTML=`<b>시장 상태 · ${ms[0]}</b>${esc(ix.n)} ${S[ix.s]}${ix.s===0?(ix.sc?' 확정':' 미확정'):''} ${ix.age}일째, 오르는 국면 종목 비중 ${bl[bl.length-1].toFixed(1)}%. 6년 검증에서 후보 종목이 평균을 앞선 폭은 지수가 상승 국면(봄 확정·여름)일 때 ${pp(VV.up)}, 그 밖에는 ${pp(VV.dn)}였습니다.`;
     const VL=P.filter(r=>r.vcp&&r.ttn>=6).sort((a,b)=>(b.w-a.w)||b.ttn-a.ttn||'onf'.indexOf(a.vcp.st[0])-'onf'.indexOf(b.vcp.st[0])||(b.rs??0)-(a.rs??0));
     $('vcpn').textContent=`${VL.length} · 추세 템플릿 6/8 이상만`;
     $('vcpl').innerHTML=VL.slice(0,st.vcpAll?999:8).map(r=>{const v=r.vcp;return`<button class="vr" data-t="${esc(r.t)}"><span><div class="nm">${r.w?'<span style="color:var(--s1)">★</span> ':''}${esc(disp(r))}<span class="chip c${v.st==='out'?1:v.st==='near'?0:3}">${vst(v)}</span></div><div class="sb num">수축 ${v.n}회 ${v.d.map(x=>x.toFixed(0)).join(' → ')}% · 거래량 ${v.vd.toFixed(1)}배 · 템플릿 ${r.ttn}/8${r.rs?' · RS '+r.rs:''}</div></span><span class="rt"><div class="ch num">피벗 ${fmt(v.piv)} <span class="${cl(v.gap)}">${pct(v.gap)}</span></div><div class="dy num">손절 ${fmt(v.stop)} (−${v.risk}%)</div></span></button>`}).join('')||'<div class="none" style="padding:8px 6px">지금은 조건에 맞는 VCP 후보가 없습니다.</div>';
@@ -389,7 +420,7 @@ function spark(B){const[x,w,h]=prep($('spark'));const X=i=>i/(B.length-1)*(w-8)+
   x.beginPath();x.arc(X(B.length-1),Y(B[B.length-1]),3.5,0,7);x.fillStyle=css('--accent');x.fill()}
 
 let cur=null;
-function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};$('mal').innerHTML=[[20,'var(--accent)']].concat(D.key==='us'&&!r.idx&&X.p?[[50,'#12B886'],[150,'#845EF7'],[200,'#868E96']]:[]).map(([k,m])=>`<button data-ma="${k}" style="--m:${m}" aria-pressed="${!!st.maOn[k]}">${k}일선</button>`).join('');cur.rsl=r.idx?null:rsLine(X);cur.win=D.key==='us'&&r.vcp?126:260;[...$('per').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.win===cur.win));
+function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};$('mal').innerHTML=[[20,'var(--accent)']].concat(!r.idx&&X.p?[[50,'#12B886'],[150,'#845EF7'],[200,'#868E96']]:[]).map(([k,m])=>`<button data-ma="${k}" style="--m:${m}" aria-pressed="${!!st.maOn[k]}">${k}일선</button>`).join('');cur.rsl=r.idx?null:rsLine(X);cur.win=r.vcp?126:260;[...$('per').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.win===cur.win));
   $('dt').textContent=r.idx?r.n:disp(r);
   $('ds').textContent=[r.t,D.key==='us'&&r.kr?r.n:'',r.sec?r.sec+(r.mids?.length?' › '+r.mids.join(', '):'')+(r.secs?.length>1?` (그 외 ${r.secs.slice(1).join(', ')})`:''):'',(r.sets||'').split('+').map(s=>(D.sets.find(x=>x[0]===s)||[])[1]).filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   $('dp').innerHTML=`<b class="num">${fmt(r.c)}</b><span class="num ${cl(r.d1)}">${pct(r.d1)}</span>${chip(r.s,r.sc)}`;
@@ -397,7 +428,7 @@ function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};$('ma
   const a=r.al;$('da').innerHTML=a?`<div class="alert c${a.level>=3?3:a.level===2?2:0}"><b>${esc(a.title)}</b> ${esc(a.act)}${a.why?'<br>'+esc(a.why):''}</div>`:'';
   $('dl').innerHTML=Object.entries(r.lv||{}).map(([k,v])=>`<div class="lvr"><span class="k">${esc(k)}</span><span class="v num">${v.px!=null?fmt(v.px)+` <span class="${cl(v.gap)}" style="font-weight:600;font-size:13.5px">${pct(v.gap)}</span>`:(v.ok?'충족':'미충족')}</span>${v.note?`<span class="n">${esc(v.note)}</span>`:''}</div>`).join('');
   $('de').textContent=r.ev.length?'최근 전환  '+r.ev.map(e=>`${md(e.d)} ${e.f}→${e.to}`).join('   '):'';
-  if(D.key==='us'&&r.tt8){const tv=r.ttv,v=r.vcp,L=['주가가 150·200일선 위','150일선이 200일선 위','200일선이 한 달 전보다 높음','50일선이 150·200일선 위','주가가 50일선 위','52주 저점 대비 +30% 이상','52주 고점 대비 −25% 이내','RS 70 이상'],
+  if(r.tt8){const tv=r.ttv,v=r.vcp,L=['주가가 150·200일선 위','150일선이 200일선 위','200일선이 한 달 전보다 높음','50일선이 150·200일선 위','주가가 50일선 위','52주 저점 대비 +30% 이상','52주 고점 대비 −25% 이내','RS 70 이상'],
       V=[`150일 ${fmt(tv.m150)} · 200일 ${fmt(tv.m200)}`,'',pct(tv.m200d,2),`50일 ${fmt(tv.m50)}`,'',pct(tv.lo,0),pct(tv.hi,0),r.rs?'RS '+r.rs:''];
     $('dmn').innerHTML=`<div class="sech">미너비니 추세 템플릿 <span class="chip c${r.ttn===8?0:r.ttn>=6?2:3}" style="margin-left:4px">${r.ttn}/8</span></div><div class="tt8">${L.map((t,i)=>`<div class="${r.tt8[i]?'ok':'no'}"><i>${r.tt8[i]?'✓':'✕'}</i><span>${t}${V[i]?`<small>${V[i]}</small>`:''}</span></div>`).join('')}</div>`
       +(v?`<div class="vbox"><b>VCP · ${vst(v)}</b>수축 ${v.n}회(${v.d.map(x=>x.toFixed(1)+'%').join(' → ')}), 베이스 ${v.len}거래일. 피벗 ${fmt(v.piv)}(현재가 ${pct(v.gap)}), 손절 기준 ${fmt(v.stop)}(피벗 대비 −${v.risk}%). 최근 거래량은 평소의 ${v.vd.toFixed(2)}배${v.bo?`, 돌파한 날 거래량은 ${v.bo.toFixed(2)}배`:''}.</div>`:'<div class="none" style="margin-top:8px;font-size:13px">지금은 VCP 조건에 맞는 수축 패턴이 없습니다.</div>')}
@@ -407,7 +438,7 @@ function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};$('ma
   $('ovl').classList.add('on');draw();$('dx').focus()}
 function draw(hi){if(!cur)return;const{r,X}=cur,c=X.c,n=c.length,[x,w,h]=prep($('dch')),W=Math.max(20,Math.min(cur.win||n,n)),i0=n-W,cv=c.slice(i0);
   const lv=Object.entries(r.lv||{}).filter(([k,v])=>v.px!=null),cmx=Math.max(...cv),cmn=Math.min(...cv),inb=v=>v!=null&&v<cmx*1.25&&v>cmn*.75;
-  const MN=D.key==='us'&&!r.idx,vc=MN?r.vcp:null,F0=X.p?X.p.concat(c):c,o0=F0.length-n,mav=k=>{const o=new Array(n).fill(null);let t=0;for(let i=0;i<F0.length;i++){t+=F0[i];if(i>=k)t-=F0[i-k];if(i>=k-1&&i>=o0)o[i-o0]=t/k}return o};
+  const MN=!r.idx,vc=MN?r.vcp:null,F0=X.p?X.p.concat(c):c,o0=F0.length-n,mav=k=>{const o=new Array(n).fill(null);let t=0;for(let i=0;i<F0.length;i++){t+=F0[i];if(i>=k)t-=F0[i-k];if(i>=k-1&&i>=o0)o[i-o0]=t/k}return o};
   const MAS=MN&&X.p?[[50,'#12B886'],[150,'#845EF7'],[200,'#868E96']].map(([k,col])=>[k,col,mav(k)]):[];
   const all=cv.concat(lv.map(([k,v])=>v.px).filter(inb),MAS.flatMap(m=>m[2].slice(i0).filter(inb)),vc?[vc.piv,vc.stop].filter(inb):[]);
   const lo=Math.min(...all)*.98,hiV=Math.max(...all)*1.02,pl=2,pr=2,pt=8,pb=24;
@@ -489,7 +520,10 @@ document.addEventListener('click',e=>{
   if(d.win&&cur){cur.win=+d.win;cur.a=cur.b=null;[...$('per').children].forEach(q=>q.setAttribute('aria-pressed',q===b));return draw()}
   if(d.vcpall){st.vcpAll=!st.vcpAll;return render()}
   if(d.ttall){st.ttAll=!st.ttAll;return render()}
-  if(d.lead){st.lead=!st.lead;return render()}
+  if(d.fold){const sh=$(d.fold).classList.toggle('shut');b.textContent=sh?'펼치기':'접기';return}
+  if(d.thr){st.cthr=+d.thr;st.candAll=false;return render()}
+  if(d.csort){st.csort=d.csort;return render()}
+  if(d.candall){st.candAll=!st.candAll;return render()}
   if(d.pkrs){st.pkRS=!st.pkRS;return render()}
   if(d.mv){st.mv[d.mv]=!st.mv[d.mv];return render()}
   if(d.pk){st.pk[d.pk]=!st.pk[d.pk];return render()}
