@@ -263,7 +263,7 @@ function render(){
   $('mvsub').textContent=days.length?`최근 3거래일 (${md(days[0])}~${md(days[days.length-1])})`:'';
   $('moves').innerHTML=T.map(([f,t])=>{const xs=mv.filter(([r,e])=>e.f===f&&e.to===t).sort((a,b)=>(b[0].w-a[0].w)||(a[1].d<b[1].d?1:-1));if(!xs.length)return'';const ti=S.indexOf(t);
     return`<div class="mv"><div class="t"><i class="c${S.indexOf(f)}">${f}</i> → <i class="c${ti}">${t}</i><small>${xs.length}</small></div><div class="tags">${xs.slice(0,st.mv[f+t]?999:10).map(([r])=>`<button class="tag c${ti} ${r.w?'w':''}" data-t="${esc(r.t)}">${esc(disp(r))}</button>`).join('')}${xs.length>10?`<button class="tag tgm" data-mv="${f+t}">${st.mv[f+t]?'접기':`외 ${xs.length-10}종목 더 보기`}</button>`:''}</div></div>`}).join('')||'<div class="none">최근 3거래일에 바뀐 종목이 없습니다.</div>';
-  const lg=(r,k)=>r.lv?.[k]?.gap,nm=r=>`<span class="n">${r.w?'<i>★</i>':''}${esc(disp(r))}<small>${esc(r.sec)}</small></span>`,W1=(a,b)=>b.w-a.w;
+  const lg=(r,k)=>r.lv?.[k]?.gap,nm=r=>`<span class="n">${r.w?'<i>★</i>':''}${esc(disp(r))}<small>${esc(r.sec)}${r.mids?.[0]?' · '+esc(r.mids[0]):''}</small></span>`,W1=(a,b)=>b.w-a.w;
   const need=r=>{const g=lg(r,'여름 승격 기준'),o=[];if(g>0)o.push(g<=3?`기준가까지 <b>${pct(g)}</b>`:null);if(!r.lv['정배열(20>60>120)']?.ok)o.push('정배열만 남음');if(!r.up20)o.push('20일선 상승만 남음');return o};
   const upL=P.filter(r=>{if(!(r.s===0&&r.sc&&lg(r,'여름 승격 기준')!=null))return false;const o=need(r);return o.length===0||(o.length===1&&o[0])}).sort((a,b)=>W1(a,b)||need(a).length-need(b).length||lg(a,'여름 승격 기준')-lg(b,'여름 승격 기준'));
   const fallL=P.filter(r=>r.s===1&&((r.g20!=null&&r.g20<100)||(lg(r,'가을 전환 기준')??-99)>=-3)).sort((a,b)=>W1(a,b)||(lg(b,'가을 전환 기준')??-99)-(lg(a,'가을 전환 기준')??-99));
@@ -290,7 +290,7 @@ function render(){
   const g={};pool0().forEach(r=>{(g[r.sec]=g[r.sec]||[0,0,0,0,0])[r.s]++;if(r.s===1||(r.s===0&&r.sc))g[r.sec][4]++});
   const ss=Object.entries(g).map(([k,v])=>({k,v,n:v[0]+v[1]+v[2]+v[3],bull:v[4]/(v[0]+v[1]+v[2]+v[3])*100})).filter(x=>x.n>=3).sort((a,b)=>b.bull-a.bull||b.n-a.n);
   $('sectors').innerHTML=ss.slice(0,st.secAll?99:8).map(x=>`<button class="srow${st.secOpen===x.k?' on':''}" data-sec="${esc(x.k)}" aria-expanded="${st.secOpen===x.k}"><span class="n">${esc(x.k)}<small class="num">${x.n}</small></span><span class="stack">${[0,1,2,3].map(s=>x.v[s]?`<i style="width:${x.v[s]/x.n*100}%;background:var(--s${s})"></i>`:'').join('')}</span><span class="p num">${x.bull.toFixed(0)}%</span></button>`+(st.secOpen===x.k?secPanel(x.k):'')).join('')+(ss.length>8&&!st.secAll?`<button class="more" data-secall="1">섹터 ${ss.length-8}개 더 보기</button>`:'');
-  $('foot').innerHTML=`국면은 종목마다 20일 변동성(σ)의 배수로 판정합니다. 겨울→봄은 60일선 위에서 20일선이 오르고 40일 고점을 넘을 때, 봄→여름은 정배열에 52주 고점 −15% 안으로 들어올 때, 여름→가을은 고점에서 ${D.params.d1}σ 밀리거나 20일선을 깰 때, 가을→겨울은 고점에서 ${D.params.d2}σ 밀리거나 60일선을 깨거나 가을이 ${D.params.TF}일을 넘길 때입니다. 20일선 이격도는 종가를 20일 이동평균으로 나눈 값(100이면 20일선과 같음)입니다. 참고 자료이며 매매 권유가 아닙니다. ${D.rows.length}종목, ${esc(D.built)} 갱신.`;
+  $('foot').innerHTML=`국면은 종목마다 20일 변동성(σ)의 배수로 판정합니다. 겨울→봄은 60일선 위에서 20일선이 오르고 40일 고점을 넘을 때, 봄→여름은 정배열에 52주 고점 −15% 안으로 들어올 때, 여름→가을은 고점에서 ${D.params.d1}σ 밀리거나 20일선을 깰 때, 가을→겨울은 고점에서 ${D.params.d2}σ 밀리거나 60일선을 깨거나 가을이 ${D.params.TF}일을 넘길 때입니다. 20일선 이격도는 종가를 20일 이동평균으로 나눈 값(100이면 20일선과 같음)입니다. 업종은 토스증권 섹터 분류(대분류)를 따르며, 여러 섹터에 속한 종목은 대표 섹터 하나로 묶었습니다. 참고 자료이며 매매 권유가 아닙니다. ${D.rows.length}종목, ${esc(D.built)} 갱신.`;
 }
 
 function fwdStats(P){const H=[20,60],ev={sc:[[],[]],su:[[],[]],au:[[],[]],wi:[[],[]],all:[[0,0,0],[0,0,0]]};
@@ -315,7 +315,7 @@ function spark(B){const[x,w,h]=prep($('spark'));const X=i=>i/(B.length-1)*(w-8)+
 let cur=null;
 function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};
   $('dt').textContent=r.idx?r.n:disp(r);
-  $('ds').textContent=[r.t,D.key==='us'&&r.kr?r.n:'',r.sec,(r.sets||'').split('+').map(s=>(D.sets.find(x=>x[0]===s)||[])[1]).filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+  $('ds').textContent=[r.t,D.key==='us'&&r.kr?r.n:'',r.sec?r.sec+(r.mids?.length?' › '+r.mids.join(', '):'')+(r.secs?.length>1?` (그 외 ${r.secs.slice(1).join(', ')})`:''):'',(r.sets||'').split('+').map(s=>(D.sets.find(x=>x[0]===s)||[])[1]).filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   $('dp').innerHTML=`<b class="num">${fmt(r.c)}</b><span class="num ${cl(r.d1)}">${pct(r.d1)}</span>${chip(r.s,r.sc)}`;
   $('dk').innerHTML=`<span>${md(r.e)} 진입 <b>${r.age}일째</b></span><span>국면 확률 <b>${Math.round(r.p)}%</b></span><span>20일선 이격도 <b class="${cl((r.g20??100)-100)}">${gap(r.g20)}</b></span><span>52주 고점 대비 <b>${pct(r.hi)}</b></span><span>변동성 σ <b>${r.sig.toFixed(1)}%</b></span>`;
   const a=r.al;$('da').innerHTML=a?`<div class="alert c${a.level>=3?3:a.level===2?2:0}"><b>${esc(a.title)}</b> ${esc(a.act)}${a.why?'<br>'+esc(a.why):''}</div>`:'';
