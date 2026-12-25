@@ -33,6 +33,14 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
 .seg{display:inline-flex;background:var(--line);border-radius:12px;padding:3px}
 .seg button{padding:7px 18px;border-radius:9px;font-weight:600;color:var(--ink3);font-size:14px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.cbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.cbar .seg{margin-left:auto}
+.mal{display:flex;flex-wrap:wrap;gap:4px}
+.mal button{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--ink2)}
+.mal button::before{content:"";width:16px;height:2px;border-radius:2px;background:var(--m)}
+.mal button:hover{background:var(--fill)}
+.mal button[aria-pressed=true]{background:var(--fill);color:var(--ink);font-weight:700}
+.mal button[aria-pressed=true]::before{height:5px}
 .seg.sm{border-radius:10px}.seg.sm button{padding:5px 12px;font-size:13px;border-radius:8px}
 .asof{margin-left:auto;font-size:13px;color:var(--ink3);text-align:right}
 .asof b{color:var(--ink2);font-weight:600}
@@ -244,7 +252,7 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
 <div class="ovl" id="ovl"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dt">
   <div class="mh"><div><h3 id="dt"></h3><div class="sb" id="ds"></div></div><button class="xb" id="dx">닫기</button></div>
   <div class="px" id="dp"></div><div class="meta" id="dk"></div><div id="da"></div>
-  <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><div class="seg sm" id="per" role="group" aria-label="차트 기간"><button data-win="260">1년</button><button data-win="126">6개월</button><button data-win="63">3개월</button></div></div>
+  <div class="cbar"><div class="mal" id="mal" role="group" aria-label="이동평균선 강조"></div><div class="seg sm" id="per" role="group" aria-label="차트 기간"><button data-win="260">1년</button><button data-win="126">6개월</button><button data-win="63">3개월</button></div></div>
   <canvas id="dch" role="img" aria-label="1년 주가와 국면"></canvas>
   <canvas id="gch" role="img" aria-label="20일선 이격도 추이"></canvas>
   <canvas id="rch" role="img" aria-label="지수 대비 RS선 추이"></canvas><div id="rd" class="num"></div>
@@ -263,7 +271,7 @@ const cl=v=>v>0?'up':v<0?'dn':'';
 const gap=v=>v==null?'—':v.toFixed(1);
 const md=d=>d.slice(5).replace('-','/');
 const cache={};let D=null;
-const st={m:'us',set:null,tab:0,sector:'',q:'',sort:'age',lim:20,secAll:false,pk:{},mv:{},secOpen:null,lead:false,pkRS:false,vcpAll:false,ttAll:false};
+const st={m:'us',set:null,tab:0,sector:'',q:'',sort:'age',lim:20,secAll:false,pk:{},mv:{},secOpen:null,lead:false,pkRS:false,vcpAll:false,ttAll:false,maOn:{}};
 const disp=r=>D.key==='us'?(r.kr||r.n):r.n;
 const fmt=v=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:D.dec});
 const chip=(s,sc)=>`<span class="chip c${s}">${S[s]}${s===0?(sc?' 확정':' 미확정'):''}</span>`;
@@ -381,7 +389,7 @@ function spark(B){const[x,w,h]=prep($('spark'));const X=i=>i/(B.length-1)*(w-8)+
   x.beginPath();x.arc(X(B.length-1),Y(B[B.length-1]),3.5,0,7);x.fillStyle=css('--accent');x.fill()}
 
 let cur=null;
-function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};cur.rsl=r.idx?null:rsLine(X);cur.win=D.key==='us'&&r.vcp?126:260;[...$('per').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.win===cur.win));
+function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};$('mal').innerHTML=[[20,'var(--accent)']].concat(D.key==='us'&&!r.idx&&X.p?[[50,'#12B886'],[150,'#845EF7'],[200,'#868E96']]:[]).map(([k,m])=>`<button data-ma="${k}" style="--m:${m}" aria-pressed="${!!st.maOn[k]}">${k}일선</button>`).join('');cur.rsl=r.idx?null:rsLine(X);cur.win=D.key==='us'&&r.vcp?126:260;[...$('per').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.win===cur.win));
   $('dt').textContent=r.idx?r.n:disp(r);
   $('ds').textContent=[r.t,D.key==='us'&&r.kr?r.n:'',r.sec?r.sec+(r.mids?.length?' › '+r.mids.join(', '):'')+(r.secs?.length>1?` (그 외 ${r.secs.slice(1).join(', ')})`:''):'',(r.sets||'').split('+').map(s=>(D.sets.find(x=>x[0]===s)||[])[1]).filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   $('dp').innerHTML=`<b class="num">${fmt(r.c)}</b><span class="num ${cl(r.d1)}">${pct(r.d1)}</span>${chip(r.s,r.sc)}`;
@@ -409,9 +417,8 @@ function draw(hi){if(!cur)return;const{r,X}=cur,c=X.c,n=c.length,[x,w,h]=prep($(
   [0,.5,1].forEach(f=>{const i=i0+Math.round(f*(W-1));x.textAlign=f===0?'left':f===1?'right':'center';x.fillText(X.d[i].replace('-','/'),Xp(i),h-4)});x.textAlign='left';
   x.setLineDash([4,4]);x.strokeStyle=css('--ink3');x.lineWidth=1;lv.forEach(([k,v])=>{const y=Y(v.px);if(y<pt||y>h-pb)return;x.beginPath();x.moveTo(pl,y);x.lineTo(w-pr,y);x.stroke();x.fillText(`${k} ${fmt(v.px)}`,pl+4,y-5)});x.setLineDash([]);
   const ma=[];let sm=0;for(let i=0;i<n;i++){sm+=c[i];if(i>=20)sm-=c[i-20];ma[i]=i>=19?sm/20:null}
-  x.beginPath();let on=false;ma.forEach((v,i)=>{if(v==null||i<i0)return;on?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v));on=true});x.strokeStyle=css('--accent');x.lineWidth=1.3;x.stroke();
-  if(MAS.length){x.save();x.beginPath();x.rect(pl,pt,w-pl-pr,h-pt-pb);x.clip();MAS.forEach(([k,col,m])=>{x.beginPath();let o=false;m.forEach((v,i)=>{if(v==null||i<i0)return;o?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v));o=true});x.strokeStyle=col;x.lineWidth=1.1;x.stroke()});x.restore()}
-  x.font='11px '+css('--font');x.textAlign='right';let lx=w-pr-4;[[20,css('--accent')]].concat(MAS).reverse().forEach(([k,col])=>{const t=k+'일선';x.fillStyle=col;x.fillText(t,lx,pt+11);lx-=x.measureText(t).width+9});x.textAlign='left';
+  x.beginPath();let on=false;ma.forEach((v,i)=>{if(v==null||i<i0)return;on?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v));on=true});const mst=(k,b)=>{x.lineWidth=st.maOn[k]?3.6:b;x.globalAlpha=!st.maOn[k]&&Object.values(st.maOn).some(Boolean)?.45:1};x.lineJoin='round';mst(20,1.3);x.strokeStyle=css('--accent');x.stroke();x.globalAlpha=1;
+  if(MAS.length){x.save();x.beginPath();x.rect(pl,pt,w-pl-pr,h-pt-pb);x.clip();MAS.forEach(([k,col,m])=>{x.beginPath();let o=false;m.forEach((v,i)=>{if(v==null||i<i0)return;o?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v));o=true});x.strokeStyle=col;mst(k,1.1);x.stroke();x.globalAlpha=1});x.restore()}
   x.beginPath();for(let i=i0;i<n;i++)i>i0?x.lineTo(Xp(i),Y(c[i])):x.moveTo(Xp(i),Y(c[i]));x.strokeStyle=css('--ink');x.lineWidth=2;x.lineJoin='round';x.stroke();
   if(vc){x.font='11px '+css('--font');x.save();x.beginPath();x.rect(pl,pt,w-pl-pr,h-pt-pb);x.clip();
     vc.pts.forEach(([ia,pa,ib,pb2],i)=>{if(ib<i0)return;x.setLineDash([3,3]);x.lineWidth=1.4;x.strokeStyle=css('--ink2');x.beginPath();x.moveTo(Xp(ia),Y(pa));x.lineTo(Xp(ib),Y(pb2));x.stroke();x.setLineDash([]);
@@ -478,6 +485,7 @@ document.addEventListener('click',e=>{
   if(b.closest('#mkt')&&d.m){location.hash=d.m;if(d.m!==st.m)load(d.m);return}
   if('set' in d){st.set=d.set||null;st.lim=20;return render()}
   if('tab' in d){st.tab=+d.tab;st.lim=20;st.q='';$('q').value='';render();if(b.classList.contains('tile'))$('tabs').scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(d.ma&&cur){st.maOn[d.ma]=!st.maOn[d.ma];b.setAttribute('aria-pressed',st.maOn[d.ma]);return draw()}
   if(d.win&&cur){cur.win=+d.win;cur.a=cur.b=null;[...$('per').children].forEach(q=>q.setAttribute('aria-pressed',q===b));return draw()}
   if(d.vcpall){st.vcpAll=!st.vcpAll;return render()}
   if(d.ttall){st.ttAll=!st.ttAll;return render()}
