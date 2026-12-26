@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>계절 국면판</title>
-<meta name="claude:search" content="미국·한국 종목의 국면을 한눈에 보는 개인용 대시보드.">
+<meta name="claude:search" content="미국(나스닥 100·S&P 500)과 한국(코스피 200·코스닥 150) 종목을 봄·여름·가을·겨울 네 국면으로 나눠 보여 주는 주식 국면 대시보드. 증권 앱처럼 흰 카드와 큰 숫자로 시장 국면, 관심 종목, 국면이 바뀐 종목을 먼저 보여 주고, 국면 탭을 눌러 종목을 찾으며, 종목을 누르면 국면이 색칠된 1년 차트와 다음 전환 기준가를 본다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
 :root{ 
@@ -226,20 +226,20 @@ button.cr:hover{background:var(--fill)}
 .sgc .v{font-size:19px;font-weight:700;letter-spacing:-.5px}
 .sgc .x{font-size:12px;color:var(--ink3)}
 </style>
-<div class="card" id="candcard"><div class="hd" style="margin-bottom:12px"><h2>오늘의 후보<small id="candsub"></small></h2><div class="seg sm" id="candthr" role="group" aria-label="후보 범위"><button data-thr="90">좁게</button><button data-thr="80">넓게</button></div></div>
+<div class="card" id="candcard"><div class="hd" style="margin-bottom:12px"><h2>오늘의 후보<small id="candsub"></small></h2><div class="seg sm" id="candthr" role="group" aria-label="RS 기준"><button data-thr="90">RS 90 이상</button><button data-thr="80">RS 80 이상</button></div></div>
   <div class="mkt" id="mkst"></div>
   <div class="ct" id="cand"></div><div id="candmore"></div>
   <p class="none" id="candnote" style="margin:14px 2px 0;font-size:12.5px;line-height:1.6"></p></div>
 <div class="card" id="watchcard"><div class="hd"><h2>관심 종목</h2><a class="link" id="edit" target="_blank" rel="noopener">＋ 추가·편집</a></div><div class="list" id="watch"></div></div>
 <div class="card"><h2>국면이 바뀐 종목<small id="mvsub"></small></h2><div id="moves"></div></div>
 <div class="card"><div class="hd"><div class="tabs" id="tabs" role="group" aria-label="국면"></div>
-    <select class="sort" id="sort" aria-label="정렬"><option value="age">최근 진입 순</option><option value="rs">RS 높은 순</option><option value="ttn">추세 점검 높은 순</option><option value="d1">1일 등락률 순</option><option value="d20">20일 등락률 순</option><option value="g20">20일선 이격도 높은 순</option><option value="g20l">20일선 이격도 낮은 순</option><option value="p">확률 높은 순</option><option value="n">이름 순</option></select></div>
+    <select class="sort" id="sort" aria-label="정렬"><option value="age">최근 진입 순</option><option value="rs">RS 높은 순</option><option value="ttn">추세 템플릿 통과 순</option><option value="d1">1일 등락률 순</option><option value="d20">20일 등락률 순</option><option value="g20">20일선 이격도 높은 순</option><option value="g20l">20일선 이격도 낮은 순</option><option value="p">확률 높은 순</option><option value="n">이름 순</option></select></div>
   <div class="none" id="tabsub" style="margin:2px 6px 6px"></div>
   <div class="list" id="list"></div><div id="listmore"></div></div>
-<div class="card fold shut" id="mncard"><div class="hd" style="margin-bottom:12px"><h2>추세 스크린</h2><button class="link" data-fold="mncard">펼치기</button></div>
-  <div class="mn"><div><h3 class="mnh">수축 패턴<small id="vcpn"></small></h3><div id="vcpl"></div><div id="vcpmore"></div></div>
-    <div><h3 class="mnh">추세 점검 8/8<small id="ttcnt"></small></h3><div id="ttl"></div><div id="ttmore"></div></div></div></div>
-<div class="card fold shut" id="pkcard"><div class="hd" style="margin-bottom:12px"><h2>오늘 볼 종목<small>국면이 바뀌기 직전인 종목 · 참고용</small></h2><button class="pill" id="pkrs" data-pkrs="1" aria-pressed="false">RS 상위만</button><button class="link" data-fold="pkcard">펼치기</button></div><div class="picks" id="picks"></div></div>
+<div class="card fold shut" id="mncard"><div class="hd" style="margin-bottom:12px"><h2>미너비니 스크린<small>추세 템플릿 8개 조건과 VCP 패턴 · 6년 검증에서 VCP 돌파는 평균과 차이가 없어 참고용</small></h2><button class="link" data-fold="mncard">펼치기</button></div>
+  <div class="mn"><div><h3 class="mnh">VCP 후보<small id="vcpn"></small></h3><div id="vcpl"></div><div id="vcpmore"></div></div>
+    <div><h3 class="mnh">추세 템플릿 8/8 통과<small id="ttcnt"></small></h3><div id="ttl"></div><div id="ttmore"></div></div></div></div>
+<div class="card fold shut" id="pkcard"><div class="hd" style="margin-bottom:12px"><h2>오늘 볼 종목<small>국면이 바뀌기 직전인 종목 · 참고용</small></h2><button class="pill" id="pkrs" data-pkrs="1" aria-pressed="false">RS 80 이상만</button><button class="link" data-fold="pkcard">펼치기</button></div><div class="picks" id="picks"></div></div>
 <div class="card"><h2>섹터별 국면<small>섹터를 누르면 종목이 펼쳐지고, 종목을 누르면 상세가 나옵니다</small></h2><div id="sectors"></div></div>
 <div class="card"><h2>국면 성적표<small id="stsub"></small></h2><div id="stats"></div><p class="none" style="margin:12px 0 0;font-size:12.5px;line-height:1.6">신호가 난 날 종가에 샀다고 가정한 뒤의 수익률입니다. 최근 1년 기록만으로 계산해 표본이 작고 그 기간 장세가 그대로 반영돼 있어, 앞으로도 같다는 뜻은 아닙니다.</p></div>
 <p class="none" id="foot" style="margin:6px 6px 0;line-height:1.6;font-size:12.5px"></p>
@@ -287,7 +287,7 @@ button.cr:hover{background:var(--fill)}
 </div></div>
 
 <script>
-const S=['봄','여름','가을','겨울'];
+const S=['봄','여름','가을','겨울'],ACT=['진입 검토','보유','절반 매도','정리'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -314,6 +314,8 @@ function calcRS(M){const H=126,U=new Map();M.rows.forEach(r=>{const c=M.detail[r
     a.sort((p,q)=>p[0]-q[0]);a.forEach(([v,u,i],j)=>{u[i]=Math.max(1,Math.min(99,Math.round((j+.5)/a.length*100)))})}
   U.forEach((u,r)=>{const n=u.length;r.rsh=u;r.rs=u[n-1]||null;r.rs0=u[n-22]||null;r.rsd=r.rs&&r.rs0?r.rs-r.rs0:null})}
 const vst=v=>v.st==='out'?(v.bd?`돌파 ${v.bd}일째`:'오늘 돌파'):v.st==='near'?'피벗 근접':'수축 중';
+const VAL={us:{per:'2021.12~2026.12',r90:3.7,r80:-0.7,up:4.2,dn:3.0,p10:19},kr:{per:'2021.9~2026.12',r90:5.3,r80:3.4,up:8.4,dn:2.1,p10:31}};
+const pp=v=>(v>0?'+':'−')+Math.abs(v).toFixed(1)+'%p';
 const rsb=r=>r.rs?`<span class="rsb ${r.rs>=80?'h':r.rs<=20?'l':''} num">RS ${r.rs}</span>`:'';
 const rsdl=r=>r.rsd==null?'':`<span class="num ${cl(r.rsd)}">${r.rsd>0?'+':r.rsd<0?'−':''}${Math.abs(r.rsd)}</span>`;
 function fullD(X){if(X._fd)return X._fd;let y=+X.d0.slice(0,4),p=X.d0.slice(5);return X._fd=X.d.map(d=>{if(d<p)y++;p=d;return y+'-'+d})}
@@ -330,12 +332,12 @@ function render(){
   $('sets').innerHTML=[[null,'전체'],...D.sets].map(([k,n])=>`<button class="pill" data-set="${k??''}" aria-pressed="${st.set===k}">${esc(n)}</button>`).join('');
   $('edit').href='https://github.com/section9898/season/edit/main/'+(D.key==='us'?'watchlist.txt':'watchlist_kr.txt');
   const P=pool(),n=P.length||1,by=[0,1,2,3].map(s=>P.filter(r=>r.s===s));
-  $('idx').innerHTML=D.idx.map(x=>`<div class="card c${x.s}"><button class="ixb" data-t="${esc(x.t)}"><div class="k">${esc(x.n)} <span class="num ${cl(x.d1)}">${pct(x.d1)}</span></div><div class="v">${S[x.s]}</div><div class="x">${x.age}일째</div></button></div>`).join('');
+  $('idx').innerHTML=D.idx.map(x=>`<div class="card c${x.s}"><button class="ixb" data-t="${esc(x.t)}"><div class="k">${esc(x.n)} <span class="num ${cl(x.d1)}">${pct(x.d1)}</span></div><div class="v">${S[x.s]}</div><div class="x">${x.age}일째 · ${ACT[x.s]} 구간</div></button></div>`).join('');
   const B=D.breadth.bull,L=B.length,b=B[L-1],b1=B[L-2]??b;
   $('bull').innerHTML=`${b.toFixed(1)}%<span class="${cl(b-b1)}" style="font-size:14px;font-weight:600;margin-left:8px;letter-spacing:0">${(b-b1>=0?'+':'−')+Math.abs(b-b1).toFixed(1)}%p</span>`;
   spark(B.slice(-252));
   $('dist').innerHTML=[0,1,2,3].map(s=>`<i class="c${s}" style="width:${by[s].length/n*100}%"></i>`).join('');
-  $('tiles').innerHTML=[0,1,2,3].map(s=>`<button class="tile c${s}" data-tab="${s}" aria-pressed="${st.tab===s&&!st.q}"><div class="k">${S[s]}</div><div class="v num">${by[s].length}<small>${(by[s].length/n*100).toFixed(0)}%</small></div></button>`).join('');
+  $('tiles').innerHTML=[0,1,2,3].map(s=>`<button class="tile c${s}" data-tab="${s}" aria-pressed="${st.tab===s&&!st.q}"><div class="k">${S[s]}<small>${ACT[s]}</small></div><div class="v num">${by[s].length}<small>${(by[s].length/n*100).toFixed(0)}%</small></div></button>`).join('');
   const W=D.rows.filter(r=>r.w).sort((a,b)=>a.s-b.s||a.age-b.age);
   $('watch').innerHTML=W.map(r=>row(r,true)).join('')||'<div class="none">오른쪽 위 "추가·편집"에서 종목을 넣으면 여기에 나옵니다.</div>';
   const days=[...new Set(D.rows.flatMap(r=>r.ev.map(e=>e.d)))].sort().slice(-3);
@@ -344,44 +346,44 @@ function render(){
   $('mvsub').textContent=days.length?`최근 3거래일 (${md(days[0])}~${md(days[days.length-1])})`:'';
   $('moves').innerHTML=T.map(([f,t])=>{const xs=mv.filter(([r,e])=>e.f===f&&e.to===t).sort((a,b)=>(b[0].w-a[0].w)||(a[1].d<b[1].d?1:-1));if(!xs.length)return'';const ti=S.indexOf(t);
     return`<div class="mv"><div class="t"><i class="c${S.indexOf(f)}">${f}</i> → <i class="c${ti}">${t}</i><small>${xs.length}</small></div><div class="tags">${xs.slice(0,st.mv[f+t]?999:10).map(([r])=>`<button class="tag c${ti} ${r.w?'w':''}" data-t="${esc(r.t)}">${esc(disp(r))}</button>`).join('')}${xs.length>10?`<button class="tag tgm" data-mv="${f+t}">${st.mv[f+t]?'접기':`외 ${xs.length-10}종목 더 보기`}</button>`:''}</div></div>`}).join('')||'<div class="none">최근 3거래일에 바뀐 종목이 없습니다.</div>';
-  const thr=st.cthr,cdk='cd'+thr,ck=st.csort,CL=P.filter(r=>r[cdk]>0);
+  const thr=st.cthr,cdk='cd'+thr,ck=st.csort,VV=VAL[D.key],CL=P.filter(r=>r[cdk]>0);
   const cs={rs:(a,b)=>b.rs-a.rs||(b.rsd??0)-(a.rsd??0),cd:(a,b)=>a[cdk]-b[cdk]||b.rs-a.rs,s:(a,b)=>a.s-b.s||a.age-b.age,ttn:(a,b)=>(b.ttn??-1)-(a.ttn??-1)||b.rs-a.rs,g:(a,b)=>(b.g20??0)-(a.g20??0),v:(a,b)=>(!!b.vcp-!!a.vcp)||b.rs-a.rs,d1:(a,b)=>(b.d1??-99)-(a.d1??-99)}[ck];
   CL.sort((a,b)=>(b.w-a.w)||cs(a,b));
   [...$('candthr').children].forEach(q=>q.setAttribute('aria-pressed',+q.dataset.thr===thr));
-  $('candsub').textContent=`${CL.length}종목 · 오늘 새로 ${CL.filter(r=>r[cdk]===1).length}`;
-  $('cand').innerHTML=`<div class="cr ch0">${[['cd','종목 · 새 후보 순'],['s','국면'],['rs','RS'],['ttn','추세'],['g','이격도'],['v','패턴'],['d1','등락']].map(([k,t],i)=>`<button data-csort="${k}" class="c${i}" aria-pressed="${ck===k}">${t}</button>`).join('')}</div>`
+  $('candsub').textContent=`${CL.length}종목 · 오늘 새로 ${CL.filter(r=>r[cdk]===1).length} · RS ${thr} 이상이면서 봄 확정 또는 여름`;
+  $('cand').innerHTML=`<div class="cr ch0">${[['cd','종목 · 새 후보 순'],['s','국면'],['rs','RS'],['ttn','템플릿'],['g','이격도'],['v','VCP'],['d1','등락']].map(([k,t],i)=>`<button data-csort="${k}" class="c${i}" aria-pressed="${ck===k}">${t}</button>`).join('')}</div>`
     +(CL.slice(0,st.candAll?999:15).map(r=>{const v=r.vcp;return`<button class="cr" data-t="${esc(r.t)}"><span class="c0"><div class="nm">${r.w?'<span style="color:var(--s1)">★</span> ':''}${esc(disp(r))}${r[cdk]===1?'<span class="nw">NEW</span>':''}</div><div class="sb">${esc(D.key==='us'?r.t+' · ':'')}${esc(r.sec)}${r.mids?.[0]?' · '+esc(r.mids[0]):''} · 후보 ${r[cdk]>=60?'60일 넘음':r[cdk]+'일째'}</div></span><span class="c1">${chip(r.s,r.sc)}<div class="sb num">${r.age}일째</div></span><span class="c2">${rsb(r)}<div class="sb">${rsdl(r)}</div></span><span class="c3 num ${r.ttn===8?'ok':r.ttn>=6?'':'dim'}">${r.ttn!=null?r.ttn+'/8':'—'}</span><span class="c4 num ${cl((r.g20??100)-100)}">${gap(r.g20)}</span><span class="c5">${v?`<span class="chip c${v.st==='out'?1:v.st==='near'?0:3}">${vst(v)}</span><div class="sb num">피벗 ${pct(v.gap)}</div>`:'<span class="dim">—</span>'}</span><span class="c6 num ${cl(r.d1)}">${pct(r.d1)}</span></button>`}).join('')||'<div class="none" style="padding:12px 6px">지금은 조건에 맞는 종목이 없습니다.</div>');
   $('candmore').innerHTML=CL.length>15?`<button class="more" data-candall="1">${st.candAll?'접기':`외 ${CL.length-15}종목 더 보기`}</button>`:'';
-  $('candnote').textContent='참고용 목록이며 매수·매도 추천이 아닙니다.';
-  {const ix=D.idx[0],bl=D.breadth.bull,ms=ix.s===1||(ix.s===0&&ix.sc)?0:ix.s===3?3:2;
-    $('mkst').className='mkt c'+ms;$('mkst').innerHTML=`<b>시장 상태</b>${esc(ix.n)} ${S[ix.s]}${ix.s===0?(ix.sc?' 확정':' 미확정'):''} ${ix.age}일째, 오르는 국면 종목 비중 ${bl[bl.length-1].toFixed(1)}%.`;
+  $('candnote').textContent=`6년 검증(${VV.per}): RS 90 이상이면서 봄 확정·여름이던 종목은 60거래일 뒤 같은 날 전체 종목 평균보다 ${pp(VV.r90)} 높았고, RS 80~89는 ${pp(VV.r80)}였습니다. 다만 절반 넘는 종목은 평균에 못 미쳤고 열에 하나는 ${VV.p10}% 넘게 빠졌습니다. 지금 지수에 있는 종목만으로 계산해 실제보다 좋게 나왔을 수 있습니다. VCP와 눌림목은 검증에서 평균과 차이가 없어 순위에 넣지 않고 참고로만 표시합니다.`;
+  {const ix=D.idx[0],bl=D.breadth.bull,ms=ix.s===1||(ix.s===0&&ix.sc)?['매수를 볼 수 있는 구간',0]:ix.s===3?['관망 구간',3]:['주의 구간',2];
+    $('mkst').className='mkt c'+ms[1];$('mkst').innerHTML=`<b>시장 상태 · ${ms[0]}</b>${esc(ix.n)} ${S[ix.s]}${ix.s===0?(ix.sc?' 확정':' 미확정'):''} ${ix.age}일째, 오르는 국면 종목 비중 ${bl[bl.length-1].toFixed(1)}%. 6년 검증에서 후보 종목이 평균을 앞선 폭은 지수가 상승 국면(봄 확정·여름)일 때 ${pp(VV.up)}, 그 밖에는 ${pp(VV.dn)}였습니다.`;
     const VL=P.filter(r=>r.vcp&&r.ttn>=6).sort((a,b)=>(b.w-a.w)||b.ttn-a.ttn||'onf'.indexOf(a.vcp.st[0])-'onf'.indexOf(b.vcp.st[0])||(b.rs??0)-(a.rs??0));
-    $('vcpn').textContent=`${VL.length}종목`;
-    $('vcpl').innerHTML=VL.slice(0,st.vcpAll?999:8).map(r=>{const v=r.vcp;return`<button class="vr" data-t="${esc(r.t)}"><span><div class="nm">${r.w?'<span style="color:var(--s1)">★</span> ':''}${esc(disp(r))}<span class="chip c${v.st==='out'?1:v.st==='near'?0:3}">${vst(v)}</span></div><div class="sb num">수축 ${v.n}회 ${v.d.map(x=>x.toFixed(0)).join(' → ')}% · 거래량 ${v.vd.toFixed(1)}배 · 추세 ${r.ttn}/8${r.rs?' · RS '+r.rs:''}</div></span><span class="rt"><div class="ch num">피벗 ${fmt(v.piv)} <span class="${cl(v.gap)}">${pct(v.gap)}</span></div><div class="dy num">손절 ${fmt(v.stop)} (−${v.risk}%)</div></span></button>`}).join('')||'<div class="none" style="padding:8px 6px">지금은 해당하는 종목이 없습니다.</div>';
+    $('vcpn').textContent=`${VL.length} · 추세 템플릿 6/8 이상만`;
+    $('vcpl').innerHTML=VL.slice(0,st.vcpAll?999:8).map(r=>{const v=r.vcp;return`<button class="vr" data-t="${esc(r.t)}"><span><div class="nm">${r.w?'<span style="color:var(--s1)">★</span> ':''}${esc(disp(r))}<span class="chip c${v.st==='out'?1:v.st==='near'?0:3}">${vst(v)}</span></div><div class="sb num">수축 ${v.n}회 ${v.d.map(x=>x.toFixed(0)).join(' → ')}% · 거래량 ${v.vd.toFixed(1)}배 · 템플릿 ${r.ttn}/8${r.rs?' · RS '+r.rs:''}</div></span><span class="rt"><div class="ch num">피벗 ${fmt(v.piv)} <span class="${cl(v.gap)}">${pct(v.gap)}</span></div><div class="dy num">손절 ${fmt(v.stop)} (−${v.risk}%)</div></span></button>`}).join('')||'<div class="none" style="padding:8px 6px">지금은 조건에 맞는 VCP 후보가 없습니다.</div>';
     $('vcpmore').innerHTML=VL.length>8?`<button class="more" data-vcpall="1">${st.vcpAll?'접기':`외 ${VL.length-8}종목 더 보기`}</button>`:'';
     const TL=P.filter(r=>r.ttn===8).sort((a,b)=>(b.w-a.w)||(b.rs??0)-(a.rs??0));
     $('ttcnt').textContent=`${TL.length} · 7/8은 ${P.filter(r=>r.ttn===7).length}종목`;
-    $('ttl').innerHTML=TL.slice(0,st.ttAll?999:8).map(r=>row(r,true)).join('')||'<div class="none" style="padding:8px 6px">지금은 해당하는 종목이 없습니다.</div>';
+    $('ttl').innerHTML=TL.slice(0,st.ttAll?999:8).map(r=>row(r,true)).join('')||'<div class="none" style="padding:8px 6px">8개 조건을 모두 통과한 종목이 없습니다.</div>';
     $('ttmore').innerHTML=TL.length>8?`<button class="more" data-ttall="1">${st.ttAll?'접기':`외 ${TL.length-8}종목 더 보기`}</button>`:''}
   const rsOK=r=>!st.pkRS||r.rs>=80;$('pkrs').setAttribute('aria-pressed',!!st.pkRS);
   const lg=(r,k)=>r.lv?.[k]?.gap,nm=r=>`<span class="n">${r.w?'<i>★</i>':''}${esc(disp(r))}<small>${esc(r.sec)}${r.mids?.[0]?' · '+esc(r.mids[0]):''}${r.rs?` · <b class="${r.rs>=80?'up':r.rs<=20?'dn':''}">RS ${r.rs}</b>`:''}</small></span>`,W1=(a,b)=>b.w-a.w;
-  const need=r=>{const g=lg(r,'여름 승격 기준'),o=[];if(g>0)o.push(g<=3?`기준가까지 <b>${pct(g)}</b>`:null);if(!r.lv['보조 조건 1']?.ok)o.push('조건 하나 남음');if(!r.up20)o.push('조건 하나 남음');return o};
+  const need=r=>{const g=lg(r,'여름 승격 기준'),o=[];if(g>0)o.push(g<=3?`기준가까지 <b>${pct(g)}</b>`:null);if(!r.lv['정배열(20>60>120)']?.ok)o.push('정배열만 남음');if(!r.up20)o.push('20일선 상승만 남음');return o};
   const upL=P.filter(r=>{if(!(rsOK(r)&&r.s===0&&r.sc&&lg(r,'여름 승격 기준')!=null))return false;const o=need(r);return o.length===0||(o.length===1&&o[0])}).sort((a,b)=>W1(a,b)||need(a).length-need(b).length||lg(a,'여름 승격 기준')-lg(b,'여름 승격 기준'));
   const fallL=P.filter(r=>rsOK(r)&&r.s===1&&((r.g20!=null&&r.g20<100)||(lg(r,'가을 전환 기준')??-99)>=-3)).sort((a,b)=>W1(a,b)||(lg(b,'가을 전환 기준')??-99)-(lg(a,'가을 전환 기준')??-99));
   const dipL=P.filter(r=>rsOK(r)&&r.s===1&&!fallL.includes(r)&&r.g20>=100&&r.g20<=103).sort((a,b)=>W1(a,b)||a.g20-b.g20);
-  const pk=(c,t,desc,L,m)=>`<div class="pk c${c}"><h3>${t}<small class="num">${L.length}</small></h3>${desc?`<p>${desc}</p>`:''}${L.slice(0,st.pk[t]?999:8).map(r=>`<button class="pkr c${c}" data-t="${esc(r.t)}">${nm(r)}<span class="m num">${m(r)}</span></button>`).join('')||'<p>오늘은 해당 종목이 없습니다.</p>'}${L.length>8?`<button class="pkm" data-pk="${t}">${st.pk[t]?'접기':`외 ${L.length-8}종목 더 보기`}</button>`:''}</div>`;
-  $('picks').innerHTML=pk(1,'여름 승격 임박','',upL,r=>need(r)[0]||'<b>조건 충족</b> · 확인 대기')
-    +pk(1,'여름 눌림목','',dipL,r=>`이격 <b>${gap(r.g20)}</b>`+(r.sg.some(x=>x.k==='눌림목'&&days.includes(x.d))?' · 눌림목 신호':''))
-    +pk(2,'가을 전환 임박','',fallL,r=>r.g20<100?`이격 <b>${gap(r.g20)}</b>`:`기준가까지 <b>${pct(lg(r,'가을 전환 기준'))}</b>`);
+  const pk=(c,t,desc,L,m)=>`<div class="pk c${c}"><h3>${t}<small class="num">${L.length}</small></h3><p>${desc}</p>${L.slice(0,st.pk[t]?999:8).map(r=>`<button class="pkr c${c}" data-t="${esc(r.t)}">${nm(r)}<span class="m num">${m(r)}</span></button>`).join('')||'<p>오늘은 해당 종목이 없습니다.</p>'}${L.length>8?`<button class="pkm" data-pk="${t}">${st.pk[t]?'접기':`외 ${L.length-8}종목 더 보기`}</button>`:''}</div>`;
+  $('picks').innerHTML=pk(1,'여름 승격 임박','봄 확정 종목 중 여름 조건이 하나 이하로 남은 종목',upL,r=>need(r)[0]||'<b>조건 충족</b> · 확인 대기')
+    +pk(1,'여름 눌림목','여름인데 20일선 바로 위에 붙은 종목 (이격 100~103)',dipL,r=>`이격 <b>${gap(r.g20)}</b>`+(r.sg.some(x=>x.k==='눌림목'&&days.includes(x.d))?' · 눌림목 신호':''))
+    +pk(2,'가을 전환 임박','여름인데 20일선을 깼거나 가을 기준가까지 3% 이내',fallL,r=>r.g20<100?`20일선 아래 · 이격 <b>${gap(r.g20)}</b>`:`기준가까지 <b>${pct(lg(r,'가을 전환 기준'))}</b>`);
   const ev=fwdStats(P),sm=a=>a.length>=5?{n:a.length,avg:a.reduce((p,q)=>p+q,0)/a.length,win:a.filter(v=>v>0).length/a.length*100}:null;
   const SR=[['봄 확정',0,'sc'],['여름 진입',1,'su'],['가을 전환',2,'au'],['겨울 전환',3,'wi']].map(([t,c,k])=>({t,c,n:ev[k][0].length,x:[sm(ev[k][0]),sm(ev[k][1])]}));
   SR.push({t:'아무 날이나 샀을 때',c:-1,n:null,x:ev.all.map(a=>a[0]?{avg:a[1]/a[0],win:a[2]/a[0]*100}:null)});
-  const SR2=[['봄 확정',0,'scA','전체'],['봄 확정',0,'scR','RS 상위'],['여름 진입',1,'suA','전체'],['여름 진입',1,'suR','RS 상위']].map(([t,c,k,g])=>({t,c,g,n:ev[k][0].length,x:[sm(ev[k][0]),sm(ev[k][1])]}));
+  const SR2=[['봄 확정',0,'scA','전체'],['봄 확정',0,'scR','RS 80↑'],['여름 진입',1,'suA','전체'],['여름 진입',1,'suR','RS 80↑']].map(([t,c,k,g])=>({t,c,g,n:ev[k][0].length,x:[sm(ev[k][0]),sm(ev[k][1])]}));
   const sc=Math.max(1,...SR.concat(SR2).flatMap(r=>r.x.map(x=>x?Math.abs(x.avg):0)));
   const cell=(x,z)=>x?`<div class="cell ${z}"><span class="v num ${cl(x.avg)}">${pct(x.avg)}</span><span class="dbar"><i style="left:${x.avg>=0?50:50-Math.abs(x.avg)/sc*50}%;width:${Math.abs(x.avg)/sc*50}%;background:var(--${x.avg>=0?'up':'dn'})"></i></span><span class="w num">${x.win.toFixed(0)}%</span></div>`:`<div class="cell ${z}"><span class="v">—</span><span class="w" style="grid-column:2/4;text-align:left">표본 부족</span></div>`;
   $('stsub').textContent=`${st.sector||(st.set?(D.sets.find(x=>x[0]===st.set)||[])[1]:'전체')} ${P.length}종목 · 최근 1년`;
   $('stats').innerHTML='<div class="st h"><span>신호</span><span style="text-align:right">횟수</span><span>20일 뒤 평균 수익 · 오른 비율</span><span>60일 뒤 평균 수익 · 오른 비율</span></div>'+SR.map(r=>`<div class="st"><span>${r.c>=0?`<span class="chip c${r.c}">${r.t}</span>`:`<span class="lab">${r.t}</span>`}</span><span class="cnt num">${r.n!=null?r.n+'번':''}</span>${cell(r.x[0],'a')}${cell(r.x[1],'b')}</div>`).join('')
-    +'<div class="st h" style="padding-top:18px"><span style="grid-column:1/5;color:var(--ink2);font-weight:600;font-size:13.5px">RS 상위 종목만 봤을 때 <span style="color:var(--ink3);font-weight:500">— 최근 6개월 신호만 비교</span></span></div>'
+    +'<div class="st h" style="padding-top:18px"><span style="grid-column:1/5;color:var(--ink2);font-weight:600;font-size:13.5px">RS로 걸렀을 때 <span style="color:var(--ink3);font-weight:500">— 과거 RS를 계산할 수 있는 최근 6개월 신호만 비교</span></span></div>'
     +SR2.map(r=>`<div class="st"><span><span class="chip c${r.c}">${r.t}</span> <span class="lab" style="font-size:12.5px${r.g==='전체'?'':';color:var(--up)'}">${r.g}</span></span><span class="cnt num">${r.n}번</span>${cell(r.x[0],'a')}${cell(r.x[1],'b')}</div>`).join('');
   let xs,sub;
   if(st.q){const q=st.q.toLowerCase().replace(/\s/g,'');xs=D.rows.filter(r=>r.t.toLowerCase().includes(q)||(r.n||'').toLowerCase().replace(/\s/g,'').includes(q)||(r.kr||'').replace(/\s/g,'').includes(q));sub=`"${st.q}" 검색 결과 ${xs.length}종목`}
@@ -394,7 +396,7 @@ function render(){
   const g={};pool0().forEach(r=>{(g[r.sec]=g[r.sec]||[0,0,0,0,0])[r.s]++;if(r.s===1||(r.s===0&&r.sc))g[r.sec][4]++});
   const ss=Object.entries(g).map(([k,v])=>({k,v,n:v[0]+v[1]+v[2]+v[3],bull:v[4]/(v[0]+v[1]+v[2]+v[3])*100})).filter(x=>x.n>=3).sort((a,b)=>b.bull-a.bull||b.n-a.n);
   $('sectors').innerHTML=ss.slice(0,st.secAll?99:8).map(x=>`<button class="srow${st.secOpen===x.k?' on':''}" data-sec="${esc(x.k)}" aria-expanded="${st.secOpen===x.k}"><span class="n">${esc(x.k)}<small class="num">${x.n}</small></span><span class="stack">${[0,1,2,3].map(s=>x.v[s]?`<i style="width:${x.v[s]/x.n*100}%;background:var(--s${s})"></i>`:'').join('')}</span><span class="p num">${x.bull.toFixed(0)}%</span></button>`+(st.secOpen===x.k?secPanel(x.k):'')).join('')+(ss.length>8&&!st.secAll?`<button class="more" data-secall="1">섹터 ${ss.length-8}개 더 보기</button>`:'');
-  $('foot').innerHTML=`20일선 이격도는 종가를 20일 이동평균으로 나눈 값(100이면 20일선과 같음), RS는 같은 시장 안 상대강도 순위(1~99, 99가 최상위), RS선은 종목 주가를 지수로 나눈 값입니다. 업종은 토스증권 섹터 분류(대분류)를 따르며, 여러 섹터에 속한 종목은 대표 섹터 하나로 묶었습니다. 참고 자료이며 매매 권유가 아닙니다. ${D.rows.length}종목, ${esc(D.built)} 갱신.`;
+  $('foot').innerHTML=`참고 자료이며 매매 권유가 아닙니다. ${D.rows.length}종목, ${esc(D.built)} 갱신.`;
 }
 
 function fwdStats(P){const H=[20,60],ev={sc:[[],[]],su:[[],[]],au:[[],[]],wi:[[],[]],scA:[[],[]],scR:[[],[]],suA:[[],[]],suR:[[],[]],all:[[0,0,0],[0,0,0]]};
@@ -423,12 +425,13 @@ function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};$('ma
   $('ds').textContent=[r.t,D.key==='us'&&r.kr?r.n:'',r.sec?r.sec+(r.mids?.length?' › '+r.mids.join(', '):'')+(r.secs?.length>1?` (그 외 ${r.secs.slice(1).join(', ')})`:''):'',(r.sets||'').split('+').map(s=>(D.sets.find(x=>x[0]===s)||[])[1]).filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   $('dp').innerHTML=`<b class="num">${fmt(r.c)}</b><span class="num ${cl(r.d1)}">${pct(r.d1)}</span>${chip(r.s,r.sc)}`;
   $('dk').innerHTML=`<span>${md(r.e)} 진입 <b>${r.age}일째</b></span><span>국면 확률 <b>${Math.round(r.p)}%</b></span><span>20일선 이격도 <b class="${cl((r.g20??100)-100)}">${gap(r.g20)}</b></span>${r.rs?`<span>RS <b class="${r.rs>=80?'up':r.rs<=20?'dn':''}">${r.rs}</b>${r.rs0?` (한 달 전 ${r.rs0})`:''}</span>`:''}<span>52주 고점 대비 <b>${pct(r.hi)}</b></span><span>변동성 σ <b>${r.sig.toFixed(1)}%</b></span>`;
-  const a=r.al;$('da').innerHTML=a?`<div class="alert c${a.level>=3?3:a.level===2?2:0}"><b>${esc(a.title)}</b></div>`:'';
-  $('dl').innerHTML=Object.entries(r.lv||{}).map(([k,v])=>`<div class="lvr"><span class="k">${esc(k)}</span><span class="v num">${v.px!=null?fmt(v.px)+` <span class="${cl(v.gap)}" style="font-weight:600;font-size:13.5px">${pct(v.gap)}</span>`:(v.ok?'충족':'미충족')}</span></div>`).join('');
+  const a=r.al;$('da').innerHTML=a?`<div class="alert c${a.level>=3?3:a.level===2?2:0}"><b>${esc(a.title)}</b> ${esc(a.act)}${a.why?'<br>'+esc(a.why):''}</div>`:'';
+  $('dl').innerHTML=Object.entries(r.lv||{}).map(([k,v])=>`<div class="lvr"><span class="k">${esc(k)}</span><span class="v num">${v.px!=null?fmt(v.px)+` <span class="${cl(v.gap)}" style="font-weight:600;font-size:13.5px">${pct(v.gap)}</span>`:(v.ok?'충족':'미충족')}</span>${v.note?`<span class="n">${esc(v.note)}</span>`:''}</div>`).join('');
   $('de').textContent=r.ev.length?'최근 전환  '+r.ev.map(e=>`${md(e.d)} ${e.f}→${e.to}`).join('   '):'';
-  if(r.tt8){const v=r.vcp;
-    $('dmn').innerHTML=`<div class="sech">추세 점검 <span class="chip c${r.ttn===8?0:r.ttn>=6?2:3}" style="margin-left:4px">${r.ttn}/8</span></div>`
-      +(v?`<div class="vbox"><b>수축 패턴 · ${vst(v)}</b>수축 ${v.n}회(${v.d.map(x=>x.toFixed(1)+'%').join(' → ')}), 베이스 ${v.len}거래일. 피벗 ${fmt(v.piv)}(현재가 ${pct(v.gap)}), 손절 ${fmt(v.stop)}(−${v.risk}%). 최근 거래량은 평소의 ${v.vd.toFixed(2)}배${v.bo?`, 돌파한 날 거래량은 ${v.bo.toFixed(2)}배`:''}.</div>`:'<div class="none" style="margin-top:8px;font-size:13px">지금은 해당하는 패턴이 없습니다.</div>')}
+  if(r.tt8){const tv=r.ttv,v=r.vcp,L=['주가가 150·200일선 위','150일선이 200일선 위','200일선이 한 달 전보다 높음','50일선이 150·200일선 위','주가가 50일선 위','52주 저점 대비 +30% 이상','52주 고점 대비 −25% 이내','RS 70 이상'],
+      V=[`150일 ${fmt(tv.m150)} · 200일 ${fmt(tv.m200)}`,'',pct(tv.m200d,2),`50일 ${fmt(tv.m50)}`,'',pct(tv.lo,0),pct(tv.hi,0),r.rs?'RS '+r.rs:''];
+    $('dmn').innerHTML=`<div class="sech">미너비니 추세 템플릿 <span class="chip c${r.ttn===8?0:r.ttn>=6?2:3}" style="margin-left:4px">${r.ttn}/8</span></div><div class="tt8">${L.map((t,i)=>`<div class="${r.tt8[i]?'ok':'no'}"><i>${r.tt8[i]?'✓':'✕'}</i><span>${t}${V[i]?`<small>${V[i]}</small>`:''}</span></div>`).join('')}</div>`
+      +(v?`<div class="vbox"><b>VCP · ${vst(v)}</b>수축 ${v.n}회(${v.d.map(x=>x.toFixed(1)+'%').join(' → ')}), 베이스 ${v.len}거래일. 피벗 ${fmt(v.piv)}(현재가 ${pct(v.gap)}), 손절 기준 ${fmt(v.stop)}(피벗 대비 −${v.risk}%). 최근 거래량은 평소의 ${v.vd.toFixed(2)}배${v.bo?`, 돌파한 날 거래량은 ${v.bo.toFixed(2)}배`:''}.</div>`:'<div class="none" style="margin-top:8px;font-size:13px">지금은 VCP 조건에 맞는 수축 패턴이 없습니다.</div>')}
   else $('dmn').innerHTML='';
   const sg=segs(X);$('dsg').innerHTML=[0,1,2,3].map(k=>{const a=sg[k];if(!a.length)return`<div class="sgc c${k}"><div class="k">${S[k]}</div><div class="v">—</div><div class="x">기록 없음</div></div>`;
     const av=a.reduce((p,q)=>p+q.r,0)/a.length,dd=a.reduce((p,q)=>p+q.d,0)/a.length;return`<div class="sgc c${k}"><div class="k">${S[k]}</div><div class="v num ${cl(av)}">${pct(av)}</div><div class="x num">${a.length}번 · 평균 ${Math.round(dd)}일${a.some(q=>q.open)?' · 진행 중 포함':''}</div></div>`}).join('');
