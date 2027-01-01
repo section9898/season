@@ -180,6 +180,20 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
 .tt8 small{color:var(--ink3);font-size:12px;margin-left:4px}
 .vbox{margin-top:10px;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.6;background:var(--fill)}
 .vbox b{margin-right:6px}
+.chk{margin:0 0 12px;border-radius:12px;padding:12px 14px;background:var(--fill);font-size:13.5px;line-height:1.55}
+.chk h4{margin:0 0 8px;font-size:14px;display:flex;gap:8px;align-items:center}
+.chk h4 span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:7px;background:var(--card)}
+.chk .r{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:3px 0}
+.chk .r i{font-style:normal;font-weight:700;font-size:12.5px}
+.chk .r small{color:var(--ink3);font-size:12.5px}
+.chk .ok{color:var(--s0)}
+.chk p{margin:8px 0 0;font-size:12px;color:var(--ink3)}
+.brr{padding:8px 2px 14px}
+.brr .t{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;font-size:14px}
+.brr .t b{font-size:15px}.brr .t .v{font-size:19px;font-weight:700;letter-spacing:-.5px}
+.brr .t small{color:var(--ink3);font-size:12.5px}
+.brr svg{display:block;width:100%;height:72px;margin-top:6px;color:var(--ink2)}
+.brr .ax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink3)}
 .ct{--ctc:minmax(0,1fr) 92px 72px 74px 56px 56px 112px 62px}
 .cr{display:grid;grid-template-columns:var(--ctc);gap:10px;align-items:center;width:100%;padding:9px 6px;border-radius:12px}
 button.cr:hover{background:var(--fill)}
@@ -277,6 +291,7 @@ button.cr:hover{background:var(--fill)}
 .sgc .v{font-size:19px;font-weight:700;letter-spacing:-.5px}
 .sgc .x{font-size:12px;color:var(--ink3)}
 </style>
+<div class="card fold" id="brcard"><div class="hd" style="margin-bottom:6px"><h2>시장 폭<small>여름 국면 종목의 비중 · 지금 구성 종목으로 본 최근 1년</small></h2><button class="link" data-fold="brcard">접기</button></div><div id="brs"></div><p class="none" id="brnote" style="margin:2px 2px 0;font-size:12.5px;line-height:1.6"></p></div>
 <div class="card" id="candcard"><div class="hd" style="margin-bottom:12px"><h2>오늘의 후보<small id="candsub"></small></h2><div class="seg sm" id="candthr" role="group" aria-label="RS 기준"><button data-thr="90">RS 90 이상</button><button data-thr="80">RS 80 이상</button></div></div>
   <div class="mkt" id="mkst"></div>
   <div class="ct" id="cand"></div><div id="candmore"></div>
@@ -372,7 +387,7 @@ const fmt=v=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigi
 const chip=(s,sc)=>`<span class="chip c${s}">${S[s]}${s===0?(sc?' 확정':' 미확정'):''}</span>`;
 
 async function ensure(m){
-  if(!cache[m]){const r=await fetch(`data/${m}.json`);cache[m]=await r.json();cache[m].by={};cache[m].nw=cache[m].nw||[];wapply(m);cache[m].rows.concat(cache[m].idx,cache[m].nw).forEach(x=>{cache[m].by[x.t]=x;const c=cache[m].detail[x.t]?.c;if(c&&c.length>=25){const m=k=>c.slice(c.length-20-k,c.length-k).reduce((p,q)=>p+q,0)/20;x.g20=c[c.length-1]/m(0)*100;x.up20=m(0)>m(5)}});calcRS(cache[m]);calcVol(cache[m]);calcSec(cache[m]);cache[m].rows.forEach(r=>{if(r.tt){r.tt8=[...r.tt].map(x=>x==='1').concat(r.rs>=70);r.ttn=r.tt8.filter(Boolean).length}const X=cache[m].detail[r.t];[90,80].forEach(th=>{let k=0;if(X&&r.rsh){const n=X.s.length;while(k<60){const i=n-1-k,q=X.s[i];if(!((q==='1'||(q==='0'&&X.f[i]==='1'))&&r.rsh[i]>=th))break;k++}}r['cd'+th]=k})})}
+  if(!cache[m]){const r=await fetch(`data/${m}.json`);cache[m]=await r.json();cache[m].by={};cache[m].nw=cache[m].nw||[];wapply(m);cache[m].rows.concat(cache[m].idx,cache[m].nw).forEach(x=>{cache[m].by[x.t]=x;const c=cache[m].detail[x.t]?.c;if(c&&c.length>=25){const m=k=>c.slice(c.length-20-k,c.length-k).reduce((p,q)=>p+q,0)/20;x.g20=c[c.length-1]/m(0)*100;x.up20=m(0)>m(5)}});calcRS(cache[m]);calcVol(cache[m]);calcSec(cache[m]);calcBr(cache[m]);cache[m].rows.forEach(r=>{if(r.tt){r.tt8=[...r.tt].map(x=>x==='1').concat(r.rs>=70);r.ttn=r.tt8.filter(Boolean).length}const X=cache[m].detail[r.t];[90,80].forEach(th=>{let k=0;if(X&&r.rsh){const n=X.s.length;while(k<60){const i=n-1-k,q=X.s[i];if(!((q==='1'||(q==='0'&&X.f[i]==='1'))&&r.rsh[i]>=th))break;k++}}r['cd'+th]=k})})}
   return cache[m]}
 async function load(m){
   await ensure(m);D=cache[m];Object.assign(st,{m,set:null,sector:'',lim:20,secAll:false});
@@ -382,8 +397,13 @@ async function load(m){
   render();
 }
 function calcVol(M){const a=[];M.rows.forEach(r=>{const c=M.detail[r.t]?.c;if(!c||c.length<200)return;const q=[];for(let i=Math.max(1,c.length-252);i<c.length;i++)q.push(c[i]/c[i-1]-1);const m=q.reduce((x,y)=>x+y,0)/q.length;r.vol=Math.sqrt(q.reduce((x,y)=>x+(y-m)**2,0)/q.length*252)*100;a.push(r)});
+  const G={};a.forEach(r=>{const k=(r.sets||'').split('+').find(x=>x==='K200'||x==='KQ150')||'x';(G[k]=G[k]||[]).push(r)});Object.values(G).forEach(g=>g.sort((x,y)=>y.vol-x.vol).forEach((r,i)=>{r.vq=i/g.length}));
   if(M.key!=='kr')return;a.sort((x,y)=>y.vol-x.vol).slice(0,Math.round(a.length*.1)).forEach((r,i)=>{r.hot=i+1;r.hotn=a.length});
   const b=[];M.rows.forEach(r=>{const X=M.detail[r.t];if(!r.sh||!X?.v||X.v.length<60)return;r.to=X.v.slice(-60).reduce((x,y)=>x+y,0)/60*X.vu/r.sh*100;b.push(r)});b.sort((x,y)=>y.to-x.to).slice(0,Math.round(b.length*.1)).forEach(r=>{r.ov=1})}
+const BRS={us:[['SPX','S&P 500',8,46]],kr:[['K200','코스피 200',3,40],['KQ150','코스닥 150',3,36]]};
+function calcBr(M){M.brs=BRS[M.key].map(([k,n,lo,hi])=>{const xs=M.rows.filter(r=>(r.sets||'').split('+').includes(k)).map(r=>M.detail[r.t]?.s).filter(x=>x&&x.length>=260),v=[];for(let i=260;i>=1;i--){let c=0;xs.forEach(x=>{if(x[x.length-i]==='1')c++});v.push(xs.length?c/xs.length*100:0)}return{k,n,lo,hi,v,cnt:xs.length}})}
+function brSvg(b){const W=600,H=72,mx=Math.max(b.hi+8,Math.max(...b.v)+4),y=v=>H-3-v/mx*(H-6),pts=b.v.map((v,i)=>`${(i/(b.v.length-1)*W).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${b.n} 여름 비중 최근 1년: 지금 ${b.v[b.v.length-1].toFixed(0)}%, 최저 ${Math.min(...b.v).toFixed(0)}%, 최고 ${Math.max(...b.v).toFixed(0)}%"><rect x="0" y="0" width="${W}" height="${y(b.hi).toFixed(1)}" fill="var(--up)" opacity=".09"/><rect x="0" y="${y(b.lo).toFixed(1)}" width="${W}" height="${(H-y(b.lo)).toFixed(1)}" fill="var(--dn)" opacity=".12"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
 const hot=r=>r.hot?`<span class="hot">${r.ov?'급등락·거래 과열':'급등락 주의'}</span>`:'';
 function calcSec(M){const g={};M.rows.forEach(r=>{const X=M.detail[r.t];if(!X||!r.sec)return;const f=(X.p||[]).concat(X.c),n=f.length;if(n<253)return;(g[r.sec]=g[r.sec]||[]).push((f[n-22]/f[n-253]-1)*100)});
   const L=Object.entries(g).filter(([k,v])=>v.length>=5).map(([k,v])=>[k,v.reduce((a,b)=>a+b,0)/v.length]).sort((a,b)=>b[1]-a[1]),q=Math.round(L.length*.25);M.secm={};L.forEach(([k,v],i)=>{M.secm[k]={v,rk:i+1,n:L.length,q:i<q?1:i>=L.length-q?-1:0}})}
@@ -398,6 +418,14 @@ const OWN={us:[['NDX','나스닥 100','QQQ'],['SPX','S&P 500','SPY'],['NGX','넥
 function own(M,r){const s=(r.sets||'').split('+'),o=OWN[M.key].find(q=>s.includes(q[0]))||null,z=M.idx[0];return o&&(M.detail[o[2]]||M.bench?.[o[2]])?{k:o[0],n:o[1],b:o[2]}:{k:o?.[0],n:z.n,b:z.t}}
 const vst=v=>v.st==='out'?(v.bd?`돌파 ${v.bd}일째`:'오늘 돌파'):v.st==='near'?'피벗 근접':'수축 중';
 const VAL={us:{r90:0.3,r80:-0.4,p10:15,u:'당시 S&P 500 종목'},kr:{r90:-0.6,r80:1.0,p10:34,u:'당시 시가총액 코스피 200위·코스닥 150위 종목'}};
+function check(r){const kr=D.key==='kr',L=[],add=(w,t,x)=>L.push([w,t,x]),o=own(D,r),ixr=D.idx.find(x=>x.t===o.b)||D.idx[0],q=ten(ixr),kq=(r.sets||'').split('+').includes('KQ150'),m=D.secm?.[r.sec];
+  if(q)add(q.g<0?1:0,`시장 · ${esc(ixr.n)} 10개월선 ${q.g>=0?'위':'아래'} (${pct(q.g)})`,q.g<0?'월말 종가가 10개월 평균 아래입니다. 시장 전체가 약한 구간입니다.':'');
+  if(kr){add(r.hot?1:0,r.hot?(r.ov?'급등락·거래 과열':'급등락 주의'):`급등락 아님 (변동성 연 ${r.vol?r.vol.toFixed(0):'—'}%)`,r.hot?(r.ov?'2013년 이후 평균보다 한 해 약 17%p 뒤졌습니다.':'2013년 이후 평균보다 한 해 약 12%p 뒤졌습니다.'):'');
+    add(r.s===0?1:0,`국면 · ${S[r.s]}${r.s===0?(r.sc?' 확정':' 미확정'):''}`,r.s===0?`한국에서 봄 단계 종목은 2013년 이후 평균보다 한 해 약 ${kq?10:4}%p 뒤졌습니다.`:kq&&r.s===1&&r.vq>=.3?'코스닥에서 여름이면서 변동성 상위 30%가 아닌 종목은 플러스 근거가 남은 유일한 조건입니다(2013년 이후 연 +7.7%p, 우연일 가능성 있음).':'');
+    if(m)add(m.q<0?1:0,`업종 · ${esc(r.sec)} ${m.rk}/${m.n}위${m.q<0?' (약세)':''}`,m.q<0?'한국에서 약세 업종은 평균보다 한 해 4~5%p 뒤졌습니다.':'')}
+  else if(m)add(0,`업종 · ${esc(r.sec)} ${m.rk}/${m.n}위${m.q>0?' (강세)':m.q<0?' (약세)':''}`,m.q>0?'미국에서 강한 업종은 장기적으로 시장보다 높았습니다(최근은 약함).':'');
+  const n=L.filter(x=>x[0]).length;
+  return`<div class="chk"><h4>매수 전 체크<span class="${n?'up':'ok'}">${n?'주의 '+n+'개':'걸리는 항목 없음'}</span></h4>${L.map(([w,t,x])=>`<div class="r"><i class="${w?'up':'ok'}">${w?'주의':'통과'}</i><span>${t}${x?`<br><small>${x}</small>`:''}</span></div>`).join('')}<p>${kr?'':'미국에서는 종목의 국면과 RS가 매수 근거가 되지 않아 시장과 업종만 봅니다. '}통과가 오른다는 뜻은 아닙니다. 과거에 평균보다 뒤졌던 조건에 걸리는지만 봅니다.</p></div>`}
 function ten(r){const X=D.detail[r.t];if(!X)return null;const f=fullD(X),me={};f.forEach((d,i)=>me[d.slice(0,7)]=X.c[i]);const now=new Date(Date.now()+9*36e5).toISOString().slice(0,7),k=Object.keys(me).sort().filter(m=>m<now);if(k.length<10)return null;
   const L=k.slice(-10),a=L.reduce((p,m)=>p+me[m],0)/10,c=me[L[9]],m=+L[9].slice(5);return{c,a,g:(c/a-1)*100,m,n:m%12+1}}
 const pp=v=>(v>0?'+':'−')+Math.abs(v).toFixed(1)+'%p';
@@ -444,6 +472,8 @@ function render(){
     +(CL.slice(0,st.candAll?999:15).map(r=>{const v=r.vcp;return`<button class="cr" data-t="${esc(r.t)}"><span class="c0"><div class="nm">${r.w?'<span style="color:var(--s1)">★</span> ':''}${esc(disp(r))}${r[cdk]===1?'<span class="nw">NEW</span>':''}${hot(r)}</div><div class="sb">${esc(D.key==='us'?r.t+' · ':'')}${esc(r.sec)}${r.mids?.[0]?' · '+esc(r.mids[0]):''}${D.key==='kr'&&sq(r)<0?' · <b class="dn">약세 업종</b>':D.key==='us'&&sq(r)>0?' · <b class="up">강세 업종</b>':''} · 후보 ${r[cdk]>=60?'60일 넘음':r[cdk]+'일째'}</div></span><span class="c1">${chip(r.s,r.sc)}<div class="sb num">${r.age}일째</div></span><span class="c2">${rsb(r)}<div class="sb">${rsdl(r)}</div></span><span class="cg num ${r.gi>=90?'up':r.gi?'':'dim'}" style="font-weight:600;font-size:14.5px">${r.gi??'—'}<div class="sb" style="font-weight:500">${r.gi?esc(r.ow.n):''}</div></span><span class="c3 num ${r.ttn===8?'ok':r.ttn>=6?'':'dim'}">${r.ttn!=null?r.ttn+'/8':'—'}</span><span class="c4 num ${cl((r.g20??100)-100)}">${gap(r.g20)}</span><span class="c5">${v?`<span class="chip c${v.st==='out'?1:v.st==='near'?0:3}">${vst(v)}</span><div class="sb num">피벗 ${pct(v.gap)}</div>`:'<span class="dim">—</span>'}</span><span class="c6 num ${cl(r.d1)}">${pct(r.d1)}</span></button>`}).join('')||'<div class="none" style="padding:12px 6px">지금은 조건에 맞는 종목이 없습니다.</div>');
   $('candmore').innerHTML=CL.length>15?`<button class="more" data-candall="1">${st.candAll?'접기':`외 ${CL.length-15}종목 더 보기`}</button>`:'';
   $('candnote').textContent=`11년 검증(2015.6~2026.12): RS 90 이상이면서 봄 확정·여름이던 종목의 60거래일 뒤 수익률은 그날 전체 평균과 ${pp(VV.r90)} 차이로, 우연과 구분되지 않았습니다. RS 80~89도 ${pp(VV.r80)}로 마찬가지였고, RS 90 이상 후보는 열에 하나가 ${VV.p10}% 넘게 빠졌습니다. 그래서 이 목록은 살 종목이 아니라 공부할 종목을 추리는 용도입니다. ${VV.u}으로 계산했고 거래 비용은 빼지 않았습니다.`;
+  $('brs').innerHTML=D.brs.map(b=>{const v=b.v[b.v.length-1],z=v<=b.lo?['매우 낮음 · 과거 하위 10%','dn']:v>=b.hi?['매우 높음 · 과거 상위 10%','up']:['보통 범위',''];return`<div class="brr"><div class="t"><b>${b.n}</b><span class="v num">${v.toFixed(v<10?1:0)}%</span><span class="${z[1]}" style="font-weight:700;font-size:13px">${z[0]}</span><small>1년 범위 ${Math.min(...b.v).toFixed(0)}~${Math.max(...b.v).toFixed(0)}% · 파란 띠는 ${b.lo}% 이하, 빨간 띠는 ${b.hi}% 이상</small></div>${brSvg(b)}<div class="ax"><span>1년 전</span><span>지금</span></div></div>`}).join('');
+  $('brnote').textContent=D.key==='us'?'S&P 500 검증(2017~2026): 여름 비중이 과거 하위 10%까지 줄었을 때 그 뒤 60거래일 수익률이 평균 +8.1%로 평소(+3.2%)보다 높았습니다. 기간이 9년뿐이라 확실하다고 보기는 어렵고, 비중이 높을 때는 평소와 차이가 없었습니다.':'코스피 검증(2002~2026): 여름 비중이 과거 상위 10%까지 늘었을 때 그 뒤 60거래일 수익률이 평균 +9.0%로 평소(+2.7%)보다 높았고, 앞뒤 절반 기간 모두 같았습니다. 많이 오른 뒤라고 과열로 꺾이지는 않았다는 뜻입니다. 비중이 낮을 때는 뚜렷하지 않았고, 코스닥은 어느 쪽도 평소와 차이가 없었습니다.';
   {const ix=D.idx[0],bl=D.breadth.bull,ms=ix.s===1||(ix.s===0&&ix.sc)?['매수를 볼 수 있는 구간',0]:ix.s===3?['관망 구간',3]:['주의 구간',2];
     $('mkst').className='mkt c'+ms[1];$('mkst').innerHTML=`<b>시장 상태 · ${ms[0]}</b>${esc(ix.n)} ${S[ix.s]}${ix.s===0?(ix.sc?' 확정':' 미확정'):''} ${ix.age}일째, 오르는 국면 종목 비중 ${bl[bl.length-1].toFixed(1)}%.`;
     const VL=P.filter(r=>r.vcp&&r.ttn>=6).sort((a,b)=>(b.w-a.w)||b.ttn-a.ttn||'onf'.indexOf(a.vcp.st[0])-'onf'.indexOf(b.vcp.st[0])||(b.rs??0)-(a.rs??0));
@@ -526,7 +556,7 @@ function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};dwset
   if(r.nw){$('dk').innerHTML=`<span>첫 거래일 <b>${r.fd.replace(/-/g,'.')}</b></span><span>첫날 종가 대비 <b class="${cl(r.ret)}">${pct(r.ret)}</b></span><span>20일선 이격도 <b class="${cl((r.g20??100)-100)}">${gap(r.g20)}</b></span><span>상장 후 고점 대비 <b>${pct(r.hi)}</b></span>`;
     $('da').innerHTML=`<div class="none" style="margin:6px 0 2px;font-size:13px">국면은 300거래일이 쌓여야 판정합니다. ${r.left}거래일 남았습니다.</div>`;$('dl').innerHTML=$('de').textContent=$('dmn').innerHTML=$('dsg').innerHTML='';$('ovl').classList.add('on');draw();$('dx').focus();return}
   $('dk').innerHTML=`<span>${md(r.e)} 진입 <b>${r.age}일째</b></span><span>국면 확률 <b>${Math.round(r.p)}%</b></span><span>20일선 이격도 <b class="${cl((r.g20??100)-100)}">${gap(r.g20)}</b></span>${r.rs?`<span>RS <b class="${r.rs>=80?'up':r.rs<=20?'dn':''}">${r.rs}</b>${r.rs0?` (한 달 전 ${r.rs0})`:''}${r.gi?` · ${esc(r.ow.n)} 안에서 <b class="${r.gi>=80?'up':r.gi<=20?'dn':''}">${r.gi}</b>`:''}</span>`:''}<span>52주 고점 대비 <b>${pct(r.hi)}</b></span><span>변동성 σ <b>${r.sig.toFixed(1)}%</b></span>${D.secm?.[r.sec]?`<span>업종 모멘텀 <b class="${sq(r)>0?'up':sq(r)<0?'dn':''}">${D.secm[r.sec].rk}/${D.secm[r.sec].n}위</b></span>`:''}`;
-  const a=r.al;$('da').innerHTML=a?`<div class="alert c${a.level>=3?3:a.level===2?2:0}"><b>${esc(a.title)}</b> ${esc(a.act)}${a.why?'<br>'+esc(a.why):''}</div>`:'';if(r.idx){const q=ten(r);if(q)$('da').innerHTML+=`<div class="vbox" style="margin:0 0 12px"><b>10개월선 ${q.g>=0?'위':'아래'}</b> ${q.m}월 말 종가 ${fmt(q.c)}, 최근 10개월 월말 평균 ${fmt(q.a)} (${pct(q.g)}). 월말에 한 번만 보고 위면 보유, 아래면 현금으로 두는 규칙(Faber)에 쓰며, 다음 확인은 ${q.n}월 말입니다. ${D.key==='us'?'2000년 이후 미국 시장 전체에서는 최대 낙폭이 −50%에서 −19%로 줄었지만, 2013년 이후 수익률은 연 14.7%에서 10.4%로 낮아졌습니다.':'2000년 이후 한국에서는 최대 낙폭이 −50%에서 −43%로 조금 줄고 수익률은 연 6.6%에서 4.8%로 낮아져 효과가 약했습니다.'}</div>`}if(r.hot)$('da').innerHTML+=`<div class="vbox" style="margin:0 0 12px"><b>${r.ov?'급등락·거래 과열':'급등락 주의'}</b> 최근 1년 변동성이 연 ${r.vol.toFixed(0)}%로 한국 ${r.hotn}종목 가운데 ${r.hot}번째로 큽니다. ${r.ov?`최근 60일 회전율(하루 ${r.to.toFixed(1)}%)도 상위 10%입니다. 2013년 이후 두 조건에 모두 걸린 종목은 전체 평균보다 한 해 약 17%p 뒤졌습니다.`:'2013년 이후 이런 상위 10% 종목은 전체 평균보다 한 해 약 12%p 뒤졌습니다.'}</div>`;
+  const a=r.al;$('da').innerHTML=a?`<div class="alert c${a.level>=3?3:a.level===2?2:0}"><b>${esc(a.title)}</b> ${esc(a.act)}${a.why?'<br>'+esc(a.why):''}</div>`:'';if(r.idx){const q=ten(r);if(q)$('da').innerHTML+=`<div class="vbox" style="margin:0 0 12px"><b>10개월선 ${q.g>=0?'위':'아래'}</b> ${q.m}월 말 종가 ${fmt(q.c)}, 최근 10개월 월말 평균 ${fmt(q.a)} (${pct(q.g)}). 월말에 한 번만 보고 위면 보유, 아래면 현금으로 두는 규칙(Faber)에 쓰며, 다음 확인은 ${q.n}월 말입니다. ${D.key==='us'?'2000년 이후 미국 시장 전체에서는 최대 낙폭이 −50%에서 −19%로 줄었지만, 2013년 이후 수익률은 연 14.7%에서 10.4%로 낮아졌습니다.':'2000년 이후 한국에서는 최대 낙폭이 −50%에서 −43%로 조금 줄고 수익률은 연 6.6%에서 4.8%로 낮아져 효과가 약했습니다.'}</div>`}if(!r.idx)$('da').innerHTML+=check(r);
   $('dl').innerHTML=Object.entries(r.lv||{}).map(([k,v])=>`<div class="lvr"><span class="k">${esc(k)}</span><span class="v num">${v.px!=null?fmt(v.px)+` <span class="${cl(v.gap)}" style="font-weight:600;font-size:13.5px">${pct(v.gap)}</span>`:(v.ok?'충족':'미충족')}</span>${v.note?`<span class="n">${esc(v.note)}</span>`:''}</div>`).join('');
   $('de').textContent=r.ev.length?'최근 전환  '+r.ev.map(e=>`${md(e.d)} ${e.f}→${e.to}`).join('   '):'';
   if(r.tt8){const tv=r.ttv,v=r.vcp,L=['주가가 150·200일선 위','150일선이 200일선 위','200일선이 한 달 전보다 높음','50일선이 150·200일선 위','주가가 50일선 위','52주 저점 대비 +30% 이상','52주 고점 대비 −25% 이내','RS 70 이상'],
