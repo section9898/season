@@ -501,7 +501,7 @@ const LG={};
 function setWin(w,quiet){st.win=w;const c0=cur,m=D.key,wk=typeof w==='string',{r,X0}=cur;cur.a=cur.b=null;
   [...$('per').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.win===String(w)));
   const use=(X,n)=>{cur.X=X;cur.win=n;cur.note='';cur.rsl=r.idx?null:rsLine(X,r,X.wk?LG[m]:null);
-    $('mal').innerHTML=[[20,'var(--accent)']].concat(!r.idx&&(X.p||X.wk)?[[50,'#12B886'],[150,'#845EF7'],[200,'#868E96']].filter(q=>X.wk?q[0]/5<=X.c.length:q[0]<=X.p.length+X.c.length):[]).map(([k,m])=>`<button data-ma="${k}" style="--m:${m}" aria-pressed="${!!st.maOn[k]}">${X.wk?k/5+'주선':k+'일선'}</button>`).join('')};
+    $('mal').innerHTML=[[20,'var(--accent)']].concat((X.p||X.wk)?[[50,'#12B886'],[150,'#845EF7'],[200,'#868E96']].filter(q=>X.wk?q[0]/5<=X.c.length:q[0]<=X.p.length+X.c.length):[]).map(([k,m])=>`<button data-ma="${k}" style="--m:${m}" aria-pressed="${!!st.maOn[k]}">${X.wk?k/5+'주선':k+'일선'}</button>`).join('')};
   if(!wk)use(X0,w);
   else if(LG[m]&&!LG[m].then){const L=LG[m][r.t];if(L&&L.c.length>=26)use(L,+w.slice(1));else{use(X0,260);cur.note='상장한 지 얼마 안 돼 하루 단위 차트로 보여 줍니다.'}}
   else{use(X0,260);cur.note='긴 기간 자료를 불러오는 중입니다…';
@@ -531,9 +531,9 @@ const fmtV=v=>v>=1e8?(v/1e8).toFixed(2)+'억주':v>=1e5?Math.round(v/1e4).toLoca
 const vx=(V,i)=>V&&V.a[i]?(V.v[i]/V.a[i]):null;
 function ohl(X,W){if(!X.o||W>X.o.length)return null;const m=10**D.dec,o0=X.c.length-X.o.length;return i=>{const j=i-o0;return j<0?null:[X.c[i]+X.o[j]/m,X.c[i]+X.h[j]/m,X.c[i]+X.l[j]/m]}}
 function draw(hi){if(!cur)return;const{r,X}=cur,c=X.c,n=c.length,[x,w,h]=prep($('dch')),W=Math.min(n,Math.max(20,cur.win||n)),i0=n-W,K=ohl(X,W),V=vol(X),cv=K?c.slice(i0).flatMap((v,j)=>K(i0+j).slice(1)):c.slice(i0);
-  const lv=Object.entries(r.lv||{}).filter(([k,v])=>v.px!=null),cmx=Math.max(...cv),cmn=Math.min(...cv),inb=v=>v!=null&&v<cmx*1.25&&v>cmn*.75;
+  const T10=r.idx?ten(r):null,lv=Object.entries(r.lv||{}).filter(([k,v])=>v.px!=null).concat(T10?[['10개월 평균',{px:T10.a}]]:[]),cmx=Math.max(...cv),cmn=Math.min(...cv),inb=v=>v!=null&&v<cmx*1.25&&v>cmn*.75;
   const MN=!r.idx,vc=MN&&!X.wk?r.vcp:null,ns=X.wk?5:1,F0=X.p?X.p.concat(c):c,o0=F0.length-n,mav=k=>{const o=new Array(n).fill(null);let t=0;for(let i=0;i<F0.length;i++){t+=F0[i];if(i>=k)t-=F0[i-k];if(i>=k-1&&i>=o0)o[i-o0]=t/k}return o};
-  const MAS=MN&&(X.p||X.wk)?[[50,'#12B886'],[150,'#845EF7'],[200,'#868E96']].map(([k,col])=>[k,col,mav(k/ns)]):[];
+  const MAS=(X.p||X.wk)?[[50,'#12B886'],[150,'#845EF7'],[200,'#868E96']].map(([k,col])=>[k,col,mav(k/ns)]):[];
   const all=cv.concat(lv.map(([k,v])=>v.px).filter(inb),MAS.flatMap(m=>m[2].slice(i0).filter(inb)),vc?[vc.piv,vc.stop].filter(inb):[]);
   const lo=Math.min(...all)*.98,hiV=Math.max(...all)*1.02,pl=2,pr=2,pt=8,pb=24;x.font='11px '+css('--font');
   const vtx=vc?[[vc.piv,'--up','피벗 '],[vc.stop,'--dn','손절 ']].filter(q=>inb(q[0])).map(q=>[...q,q[2]+fmt(q[0])]):[],gut=vtx.length?Math.max(...vtx.map(q=>x.measureText(q[3]).width))+12:0,sl=(w-pl-pr-gut)/W,xe=w-pr-gut;
@@ -548,7 +548,7 @@ function draw(hi){if(!cur)return;const{r,X}=cur,c=X.c,n=c.length,[x,w,h]=prep($(
   if(K){const cu=css('--up'),cd=css('--dn'),bw=Math.max(1,Math.min(9,sl*.68)),ww=sl<2?.6:1;for(let i=i0;i<n;i++){const[o,hh,ll]=K(i),up=c[i]>=o,X0=Xp(i),y1=Y(Math.max(o,c[i])),y2=Y(Math.min(o,c[i]));x.fillStyle=up?cu:cd;x.fillRect(X0-ww/2,Y(hh),ww,Math.max(1,Y(ll)-Y(hh)));x.fillRect(X0-bw/2,y1,bw,Math.max(1,y2-y1))}}
   else{x.beginPath();for(let i=i0;i<n;i++)i>i0?x.lineTo(Xp(i),Y(c[i])):x.moveTo(Xp(i),Y(c[i]));x.strokeStyle=css('--ink');x.lineWidth=2;x.lineJoin='round';x.stroke()}
   const tag=(t,bx,cy,col)=>{const tw=x.measureText(t).width;x.globalAlpha=.86;x.fillStyle=css('--card');x.beginPath();x.roundRect?x.roundRect(bx-4,cy-8,tw+8,16,4):x.rect(bx-4,cy-8,tw+8,16);x.fill();x.globalAlpha=1;x.fillStyle=col;x.textAlign='left';x.textBaseline='middle';x.fillText(t,bx,cy+.5);x.textBaseline='alphabetic'};
-  x.font='11px '+css('--font');lv.forEach(([k,v])=>{const y=Y(v.px);if(y<pt||y>h-pb)return;tag(`${k} ${fmt(v.px)}`,pl+6,y-11<pt+8?y+11:y-11,css('--ink2'))});
+  x.font='11px '+css('--font');lv.forEach(([k,v])=>{const y=Y(v.px);if(y<pt||y>h-pb)return;tag(`${k} ${fmt(v.px)}`,pl+(k==='10개월 평균'?150:6),y-11<pt+8?y+11:y-11,css('--ink2'))});
   if(vc){x.font='11px '+css('--font');x.save();x.beginPath();x.rect(pl,pt,w-pl-pr,h-pt-pb);x.clip();
     vc.pts.forEach(([ia,pa,ib,pb2],i)=>{if(ib<i0)return;x.setLineDash([3,3]);x.lineWidth=1.4;x.strokeStyle=css('--ink2');x.beginPath();x.moveTo(Xp(ia),Y(pa));x.lineTo(Xp(ib),Y(pb2));x.stroke();x.setLineDash([]);
       [[ia,pa],[ib,pb2]].forEach(([q,v])=>{x.beginPath();x.arc(Xp(q),Y(v),2.6,0,7);x.fillStyle=css('--ink2');x.fill()});
