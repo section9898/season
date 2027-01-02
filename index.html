@@ -141,6 +141,15 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
 .sbtn{white-space:nowrap;flex:none;border-radius:10px;padding:7px 13px;font-weight:600;font-size:14px;background:var(--fill);color:var(--ink2)}
 .sbtn[aria-pressed=true]{background:var(--s1);color:#fff}
 .wbt{display:flex;gap:8px;flex:none}
+@media(max-width:520px){.wbt{flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:206px}.wbt button{padding-left:10px;padding-right:10px}}
+.capping .wbt,.capping .seg button:not([aria-pressed=true]){display:none!important}
+.capping *{transition:none!important}
+.capping :focus-visible{outline:none}
+.cap{width:min(720px,calc(100vw - 24px));padding:18px}
+.cap .im{max-height:min(66vh,760px);overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px;background:var(--fill)}
+.cap img{display:block;width:100%;height:auto;-webkit-touch-callout:default}
+.cap .er{margin-top:8px}
+.cap .bt{flex-wrap:wrap}
 .ws{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;font-size:21px;line-height:1;color:var(--ink3);cursor:pointer}
 .ws:hover{background:var(--line)}
 .ws.on{color:var(--s1)}
@@ -356,17 +365,18 @@ button.cr:hover{background:var(--fill)}
 .sech{font-size:15px;font-weight:700;margin-top:16px}
 </style>
 <div class="ovl" id="ovl"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dt">
-  <div class="mh"><div><h3 id="dt"></h3><div class="sb" id="ds"></div></div><div class="wbt"><button class="sbtn" id="dxr" hidden>목록에서 빼기</button><button class="sbtn" id="dw" aria-pressed="false">☆ 관심</button><button class="xb" id="dx">닫기</button></div></div>
+  <div class="mh"><div><h3 id="dt"></h3><div class="sb" id="ds"></div></div><div class="wbt"><button class="sbtn" id="dxr" hidden>목록에서 빼기</button><button class="sbtn" id="cpb" title="지금 보는 기간 그대로 이미지로 만듭니다">캡처</button><button class="sbtn" id="dw" aria-pressed="false">☆ 관심</button><button class="xb" id="dx">닫기</button></div></div>
   <div class="px" id="dp"></div><div class="meta" id="dk"></div><div id="da"></div>
   <div class="cbar"><div class="mal" id="mal" role="group" aria-label="이동평균선 강조"></div><div class="seg sm" id="per" role="group" aria-label="차트 기간"><button data-win="w260">5년</button><button data-win="w156">3년</button><button data-win="260">1년</button><button data-win="126">6개월</button><button data-win="63">3개월</button></div></div>
   <canvas id="dch" role="img" aria-label="주가와 국면"></canvas>
   <canvas id="vch" role="img" aria-label="거래량과 50일 평균"></canvas>
+  <div id="gbar"><b>이격도</b><div class="seg sm" id="gpt" role="group" aria-label="이격도 기준선"><button data-gp="20">20일</button><button data-gp="60">60일</button></div></div>
+  <canvas id="gch" role="img" aria-label="이격도 추이"></canvas>
+  <canvas id="rch" role="img" aria-label="지수 대비 RS선 추이"></canvas>
   <canvas id="fch" role="img" aria-label="외국인·기관·개인 누적 순매수"></canvas><div id="fno"></div>
   <canvas id="hch" role="img" aria-label="공매도 비중 추이"></canvas>
   <canvas id="mch" role="img" aria-label="신용잔고율 추이"></canvas>
-  <div id="gbar"><b>이격도</b><div class="seg sm" id="gpt" role="group" aria-label="이격도 기준선"><button data-gp="20">20일</button><button data-gp="60">60일</button></div></div>
-  <canvas id="gch" role="img" aria-label="이격도 추이"></canvas>
-  <canvas id="rch" role="img" aria-label="지수 대비 RS선 추이"></canvas><div id="rd" class="num"></div><div id="dfl"></div>
+  <div id="rd" class="num"></div><div id="dfl"></div>
   <div class="sech sz">다음 국면까지</div><div class="lv sz" id="dl"></div><div class="none sz" id="de" style="margin-top:10px;font-size:13px"></div>
   <div id="dmn"></div>
   <div class="sech sz">이 종목의 지난 1년 국면별 수익</div><div class="sg4 sz" id="dsg"></div><div class="none sz" style="margin-top:8px;font-size:12.5px">국면에 들어간 날 종가에 사서 국면이 끝난 날 종가에 판 것으로 계산했습니다.</div>
@@ -374,6 +384,8 @@ button.cr:hover{background:var(--fill)}
 <dialog class="kdl" id="kd" aria-labelledby="kdt"><form id="kf"><h3 id="kdt">관리자 키</h3><p id="kdp">관심 종목은 관리자 키를 넣어야 바꿀 수 있습니다. 한 번 넣으면 이 기기에서는 다시 묻지 않습니다.</p>
   <input type="password" id="ki" aria-label="관리자 키" aria-describedby="ke" autocomplete="off"><div class="er" id="ke" aria-live="polite"></div>
   <div class="bt"><button type="button" class="sbtn" id="kx">취소</button><button type="submit" class="sbtn" id="ko" aria-pressed="true">확인</button></div></form></dialog>
+<dialog class="kdl cap" id="cap" aria-labelledby="capt"><h3 id="capt">이미지로 만들기</h3><p>종목 창의 내용이 전부 들어갑니다. 기간과 끌어 둔 구간도 보던 그대로입니다. 버튼이 막혀 있으면 이미지를 길게 누르거나 오른쪽 클릭해 저장하세요.</p><div class="im"><img id="capi" alt=""></div><div class="er" id="cape" role="status"></div>
+  <div class="bt"><button type="button" class="sbtn" id="capx">닫기</button><button type="button" class="sbtn" id="capc">복사</button><button type="button" class="sbtn" id="capg" hidden>공유</button><button type="button" class="sbtn" id="capd" aria-pressed="true">저장</button></div></dialog>
 
 <script>
 const S=['봄','여름','가을','겨울'],ACT=['진입 검토','보유','절반 매도','정리'];
@@ -619,7 +631,8 @@ function secPanel(k){const L=pool0().filter(r=>r.sec===k);
   return`<div class="sx">${[0,1,2,3].map(sn=>{const a=L.filter(r=>r.s===sn).sort((p,q)=>(q.w-p.w)||p.age-q.age);if(!a.length)return'';
     return`<div class="sxr c${sn}"><span class="t">${S[sn]} <small class="num">${a.length}</small></span><span class="tags">${a.map(r=>`<button class="tag sn c${sn}" data-t="${esc(r.t)}">${r.w?'★ ':''}${esc(disp(r))} <small class="num ${cl(r.d1)}">${pct(r.d1)}</small></button>`).join('')}</span></div>`}).join('')}
     <div><button class="tag tgm" data-secf="${esc(k)}">이 섹터만 걸러서 전체 화면 보기</button></div></div>`}
-function prep(cv){const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1;cv.width=r.width*dp;cv.height=r.height*dp;const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return[x,r.width,r.height]}
+let DPX=0;
+function prep(cv){const r=cv.getBoundingClientRect(),dp=DPX||devicePixelRatio||1;cv.width=r.width*dp;cv.height=r.height*dp;const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return[x,r.width,r.height]}
 function spark(B){const[x,w,h]=prep($('spark'));const X=i=>i/(B.length-1)*(w-8)+2,lo=Math.min(...B),hi=Math.max(...B),Y=v=>h-4-(v-lo)/((hi-lo)||1)*(h-8);
   x.beginPath();B.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.strokeStyle=css('--accent');x.lineWidth=2;x.lineJoin='round';x.stroke();
   x.lineTo(X(B.length-1),h);x.lineTo(X(0),h);x.closePath();x.globalAlpha=.1;x.fillStyle=css('--accent');x.fill();x.globalAlpha=1;
@@ -809,6 +822,34 @@ function setView(v,save){const R=document.documentElement;if(v==='dark')R.datase
 $('view').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.view,true)});
 setView(document.documentElement.dataset.view==='dark'?'dark':'light');
 const close=()=>{$('ovl').classList.remove('on');cur=null};
+let CAP=null;
+function paint(x,root,ox,oy){const clear=c=>!c||c==='transparent'||/,\s*0\)$/.test(c)||/\/\s*0\)$/.test(c),rr=(X,Y,w,h,r)=>{x.beginPath();r=Math.min(r,w/2,h/2);r>0&&x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)},rg=document.createRange();
+  const go=(el,op)=>{const c=getComputedStyle(el);if(c.display==='none'||c.visibility==='hidden')return;op*=+c.opacity;const b=el.getBoundingClientRect(),X=b.left-ox,Y=b.top-oy,rd=parseFloat(c.borderTopLeftRadius)||0;x.globalAlpha=op;
+    if(el!==root){if(!clear(c.backgroundColor)){x.fillStyle=c.backgroundColor;rr(X,Y,b.width,b.height,rd);x.fill()}
+      const B=['Top','Right','Bottom','Left'].map(q=>[parseFloat(c['border'+q+'Width']),c['border'+q+'Style'],c['border'+q+'Color']]).map(q=>q[0]>0&&q[1]!=='none'&&!clear(q[2])?q:null);
+      if(B.every(Boolean)){x.strokeStyle=B[0][2];x.lineWidth=B[0][0];rr(X+B[0][0]/2,Y+B[0][0]/2,b.width-B[0][0],b.height-B[0][0],rd);x.stroke()}
+      else B.forEach((q,i)=>{if(!q)return;x.fillStyle=q[2];i===0?x.fillRect(X,Y,b.width,q[0]):i===1?x.fillRect(X+b.width-q[0],Y,q[0],b.height):i===2?x.fillRect(X,Y+b.height-q[0],b.width,q[0]):x.fillRect(X,Y,q[0],b.height)})}
+    if(el.tagName==='CANVAS'){if(b.width&&b.height)x.drawImage(el,X,Y,b.width,b.height);return}
+    if(el.dataset.ma){const f=getComputedStyle(el,'::before'),h=parseFloat(f.height)||2;x.fillStyle=f.backgroundColor;x.fillRect(X+parseFloat(c.paddingLeft),Y+b.height/2-h/2,parseFloat(f.width)||16,h)}
+    for(const n of el.childNodes){if(n.nodeType===1)go(n,op);else if(n.nodeType===3&&n.data.trim()){x.globalAlpha=op;x.font=`${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;x.fillStyle=c.color;x.textAlign='left';x.textBaseline='alphabetic';const m=x.measureText('가'),as=m.fontBoundingBoxAscent??parseFloat(c.fontSize)*.93,ds=m.fontBoundingBoxDescent??parseFloat(c.fontSize)*.24;let i=0;
+      for(const ch of n.data){rg.setStart(n,i);rg.setEnd(n,i+=ch.length);if(!ch.trim())continue;const q=rg.getBoundingClientRect();if(!q.width)continue;const d=/\d/.test(ch)?(q.width-x.measureText(ch).width)/2:0;x.fillText(ch,q.left-ox+Math.max(0,d),q.top-oy+(q.height-as-ds)/2+as)}}}};
+  go(root,1);x.globalAlpha=1}
+function capture(){if(!cur)return;const{r,X}=cur,k=Math.max(2,Math.min(3,devicePixelRatio||1)),F=css('--font'),mo=document.querySelector('.modal');let out;DPX=k;mo.classList.add('capping');$('rd').hidden=!cur.mtxt;
+  try{draw();const b=mo.getBoundingClientRect(),w=b.width,P=parseFloat(getComputedStyle(mo).paddingLeft),note=`${D.asof.replace(/-/g,'.')} 종가 기준 · 자료 ${D.src==='toss'?'토스증권':'야후 파이낸스'}`,warn='참고용 자료이며 매수·매도 권유가 아닙니다.';
+    out=document.createElement('canvas');const x=out.getContext('2d');x.font='11.5px '+F;const one=x.measureText(note+warn).width+20<w-P*2,y=b.height,h=y+(one?30:46);out.width=Math.round(w*k);out.height=Math.round(h*k);x.scale(k,k);x.fillStyle=css('--card');x.fillRect(0,0,w,h);paint(x,mo,b.left,b.top);
+    x.fillStyle=css('--line');x.fillRect(P,y-8,w-P*2,1);x.font='11.5px '+F;x.textBaseline='alphabetic';x.fillStyle=css('--ink3');x.textAlign='left';x.fillText(note,P,y+11);if(one){x.textAlign='right';x.fillText(warn,w-P,y+11)}else x.fillText(warn,P,y+27)}
+  finally{DPX=0;mo.classList.remove('capping');$('rd').hidden=false;draw()}
+  const nm=[$('dt').textContent,r.t,(X.wk?WN['w'+cur.win]:WN[cur.win])||'',D.asof.replace(/-/g,'')].join('_').replace(/[^0-9A-Za-z가-힣._-]+/g,' ').trim()+'.png';
+  CAP={nm,url:out.toDataURL('image/png'),blob:null};const bin=atob(CAP.url.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);CAP.blob=new Blob([u],{type:'image/png'});
+  $('capi').src=CAP.url;$('capi').alt=$('dt').textContent+' 차트 이미지';$('cape').textContent='';let sh=false;try{sh=matchMedia('(pointer:coarse)').matches&&!!navigator.canShare?.({files:[new File([CAP.blob],nm,{type:'image/png'})]})}catch(e){}$('capg').hidden=!sh;$('cap').showModal()}
+$('cpb').onclick=()=>{try{capture()}catch(e){console.error(e)}};
+$('capx').onclick=()=>$('cap').close();$('cap').addEventListener('click',e=>{if(e.target===$('cap'))$('cap').close()});$('cap').addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});$('cap').addEventListener('close',()=>{CAP=null;$('capi').removeAttribute('src')});
+$('capc').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':CAP.blob})]);$('cape').textContent='복사했습니다. 카카오톡이나 문서에 붙여넣으세요.'}catch(e){$('cape').textContent='이 브라우저에서는 복사가 막혀 있습니다. 저장하거나 이미지를 길게 눌러 주세요.'}};
+const DLS=window.claude?.use?window.claude.use('downloads').catch(()=>null):null;
+$('capd').onclick=async()=>{const C=CAP,say=t=>$('cape').textContent=t;if(!C)return;
+  if(DLS){const d=await Promise.race([DLS,new Promise(z=>setTimeout(()=>z(null),4000))]);if(!d)return say('여기서는 저장이 막혀 있습니다. 복사하거나 이미지를 길게 눌러 주세요.');try{await d.save({filename:C.nm,data:C.blob});say('저장했습니다: '+C.nm)}catch(e){say(e?.code==='declined'?'저장을 취소했습니다.':'저장하지 못했습니다. 복사하거나 이미지를 길게 눌러 주세요.')}return}
+  const u=URL.createObjectURL(C.blob),a=document.createElement('a');a.href=u;a.download=C.nm;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say('저장을 시작했습니다: '+C.nm)};
+$('capg').onclick=async()=>{try{await navigator.share({files:[new File([CAP.blob],CAP.nm,{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')$('cape').textContent='공유 창을 열지 못했습니다. 저장을 눌러 주세요.'}};
 $('dx').onclick=close;$('ovl').addEventListener('click',e=>{if(e.target===$('ovl'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 addEventListener('resize',()=>{if(D){spark(D.breadth.bull.slice(-252));draw()}});
