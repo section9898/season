@@ -343,6 +343,7 @@ button.cr:hover{background:var(--fill)}
 .px{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
 .px b{font-size:32px;font-weight:700;letter-spacing:-1px}
 .px span{font-size:15px;font-weight:600}
+.px .mc{color:var(--ink3);font-weight:500;margin:0 4px;white-space:nowrap}.px .mc b{font-size:17px;letter-spacing:-.3px;color:var(--ink)}
 .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--ink2);margin-bottom:12px}
 .meta b{color:var(--ink);font-weight:600}
 .alert{border-radius:12px;padding:11px 14px;font-size:14px;margin-bottom:12px;background:var(--cb);color:var(--ink)}
@@ -473,6 +474,7 @@ function flowFor(r,X){cur.fl=null;cur.fst='';if(D.key!=='kr'||!D.flow||r.idx)ret
   if(!X.wk){const ix={};src.d.forEach((d,i)=>ix[d]=i);fd.forEach((d,i)=>{const j=ix[d];if(j!=null)for(const z in o)o[z][i]=q[z]?.[j]??null})}
   else{let i=0;src.d.forEach((d,j)=>{while(i<fd.length&&fd[i]<d&&(i===fd.length-1||wkey(fd[i])<wkey(d)))i++;if(i>=fd.length||wkey(fd[i])!==wkey(d))return;for(const z in o){const v=q[z]?.[j];if(v!=null)o[z][i]=v}})}
   o.o=o.f.map((v,i)=>v==null?null:-(v+(o.i[i]||0)+(o.p[i]||0)));cur.fl=o}
+function mcap(r){const e=r.sh*r.c/1e8,c=v=>Math.round(v).toLocaleString('en-US'),u=D.key==='us'?' 달러':'원';if(e>=1e5)return(e/1e4).toLocaleString('en-US',{maximumFractionDigits:1})+'조'+u;if(e>=1e4){const j=Math.floor(Math.round(e)/1e4),k=Math.round(e)-j*1e4;return j+'조'+(k?' '+c(k)+'억':'')+u}return(e<100?e.toFixed(1):c(e))+'억'+u}
 function g60(r){const X=D.detail[r.t];if(!X)return null;const f=(X.p||[]).concat(X.c);return f.length<60?null:f.at(-1)/(f.slice(-60).reduce((a,b)=>a+b,0)/60)*100}
 function wkey(d){return Math.floor((Date.parse(d+'T00:00:00Z')/864e5+3)/7)}
 const FC4=FC.concat([['o','기타법인 등','#b08900']]);
@@ -654,7 +656,7 @@ function setWin(w,quiet){st.win=w;const c0=cur,m=D.key,wk=typeof w==='string',{r
 function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};dwset();cur.X0=X;setWin(st.win,true);
   $('dt').textContent=r.idx?r.n:disp(r);
   $('ds').textContent=[r.t,D.key==='us'&&r.kr?r.n:'',r.sec?r.sec+(r.mids?.length?' › '+r.mids.join(', '):'')+(r.secs?.length>1?` (그 외 ${r.secs.slice(1).join(', ')})`:''):'',(r.sets||'').split('+').map(s=>(D.sets.find(x=>x[0]===s)||[])[1]).filter(Boolean).join(', ')].filter(Boolean).join(' · ');
-  $('dp').innerHTML=`<b class="num">${fmt(r.c)}</b><span class="num ${cl(r.d1)}">${pct(r.d1)}</span>${r.nw?`<span class="chip nwc">상장 ${r.nd}거래일째</span>`:chip(r.s,r.sc)+hot(r)}`;document.querySelector('.modal').classList.toggle('nwm',!!r.nw);$('dfl').innerHTML=flowBox(r);
+  $('dp').innerHTML=`<b class="num">${fmt(r.c)}</b><span class="num ${cl(r.d1)}">${pct(r.d1)}</span>${r.sh?`<span class="mc">시가총액 <b class="num">${mcap(r)}</b></span>`:''}${r.nw?`<span class="chip nwc">상장 ${r.nd}거래일째</span>`:chip(r.s,r.sc)+hot(r)}`;document.querySelector('.modal').classList.toggle('nwm',!!r.nw);$('dfl').innerHTML=flowBox(r);
   if(r.nw){$('dk').innerHTML=`<span>첫 거래일 <b>${r.fd.replace(/-/g,'.')}</b></span><span>첫날 종가 대비 <b class="${cl(r.ret)}">${pct(r.ret)}</b></span><span>20일선 이격도 <b class="${cl((r.g20??100)-100)}">${gap(r.g20)}</b></span><span>상장 후 고점 대비 <b>${pct(r.hi)}</b></span>`;
     $('da').innerHTML=`<div class="none" style="margin:6px 0 2px;font-size:13px">국면은 300거래일이 쌓여야 판정합니다. ${r.left}거래일 남았습니다.</div>`;$('dl').innerHTML=$('de').textContent=$('dmn').innerHTML=$('dsg').innerHTML='';$('ovl').classList.add('on');draw();$('dx').focus();return}
   $('dk').innerHTML=`<span>${md(r.e)} 진입 <b>${r.age}일째</b></span><span>국면 확률 <b>${Math.round(r.p)}%</b></span><span>이격도 20일 <b class="${cl((r.g20??100)-100)}">${gap(r.g20)}</b>${g60(r)!=null?` · 60일 <b class="${cl(g60(r)-100)}">${gap(g60(r))}</b>`:''}</span>${r.rs?`<span>RS <b class="${r.rs>=80?'up':r.rs<=20?'dn':''}">${r.rs}</b>${r.rs0?` (한 달 전 ${r.rs0})`:''}${r.gi?` · ${esc(r.ow.n)} 안에서 <b class="${r.gi>=80?'up':r.gi<=20?'dn':''}">${r.gi}</b>`:''}</span>`:''}<span>52주 고점 대비 <b>${pct(r.hi)}</b></span><span>변동성 σ <b>${r.sig.toFixed(1)}%</b></span>${D.secm?.[r.sec]?`<span>업종 모멘텀 <b class="${sq(r)>0?'up':sq(r)<0?'dn':''}">${D.secm[r.sec].rk}/${D.secm[r.sec].n}위</b></span>`:''}`;
