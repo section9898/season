@@ -52,6 +52,13 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
 .so .sb{font-size:12.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .so .pr{text-align:right;font-weight:600;font-size:15px}
 .so .pr small{display:block;font-size:12.5px}
+.so.xa{display:flex;gap:10px;align-items:baseline;text-align:left}
+.so.xa b{color:var(--accent);font-size:15.5px;white-space:nowrap}
+.so.xa small{color:var(--ink3);font-size:12.5px}
+.xhd{padding:10px 12px 4px;font-size:12.5px;color:var(--ink3);border-top:1px solid var(--line);margin-top:6px}
+.wx{font-size:13.5px;line-height:1.7;color:var(--ink2);margin:0 2px 10px}
+.wx .it{display:inline-flex;gap:6px;align-items:baseline;margin-right:14px;white-space:nowrap}
+.wx .it button{color:var(--accent);font-weight:600;font-size:12.5px}
 .sno{padding:14px 12px;color:var(--ink2);font-size:14.5px}
 @media(max-width:620px){.top{gap:8px 10px}.view button{padding:7px 10px;gap:0;font-size:0}.asof{order:3;width:100%;margin:0;text-align:left}.view{margin-left:auto}.sbox{height:54px;padding:0 14px;border-radius:16px}.sbox input{font-size:17px}.sbox kbd{display:none}.so{grid-template-columns:minmax(0,1fr) auto 74px 32px;gap:6px}.ws{width:32px}}
 .cbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
@@ -296,7 +303,7 @@ button.cr:hover{background:var(--fill)}
   <div class="mkt" id="mkst"></div>
   <div class="ct" id="cand"></div><div id="candmore"></div>
   <p class="none" id="candnote" style="margin:14px 2px 0;font-size:12.5px;line-height:1.6"></p></div>
-<div class="card" id="watchcard"><div class="hd"><h2>관심 종목</h2><span class="wact"><button class="link" id="wmove">다른 기기로 옮기기</button><button class="link" id="wclear">전체 지우기</button><button class="link" id="wkey"></button></span></div><div class="none" id="wmsg" role="status" hidden></div><div class="list" id="watch"></div></div>
+<div class="card" id="watchcard"><div class="hd"><h2>관심 종목</h2><span class="wact"><button class="link" id="wmove">다른 기기로 옮기기</button><button class="link" id="wclear">전체 지우기</button><button class="link" id="wkey"></button></span></div><div class="none" id="wmsg" role="status" hidden></div><div class="wx" id="wx" hidden></div><div class="list" id="watch"></div></div>
 <div class="card"><h2>국면이 바뀐 종목<small id="mvsub"></small></h2><div id="moves"></div></div>
 <div class="card" id="nwcard"><h2>신규 상장<small id="nwsub"></small></h2><div class="list" id="nw"></div><div id="nwmore"></div></div>
 <div class="card fold" style="scroll-margin-top:86px" id="listcard"><div class="hd"><div class="tabs" id="tabs" role="group" aria-label="국면"></div><button class="link" id="lfold" data-fold="listcard" style="margin-left:auto">접기</button>
@@ -341,7 +348,7 @@ button.cr:hover{background:var(--fill)}
 .sech{font-size:15px;font-weight:700;margin-top:16px}
 </style>
 <div class="ovl" id="ovl"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dt">
-  <div class="mh"><div><h3 id="dt"></h3><div class="sb" id="ds"></div></div><div class="wbt"><button class="sbtn" id="dw" aria-pressed="false">☆ 관심</button><button class="xb" id="dx">닫기</button></div></div>
+  <div class="mh"><div><h3 id="dt"></h3><div class="sb" id="ds"></div></div><div class="wbt"><button class="sbtn" id="dxr" hidden>목록에서 빼기</button><button class="sbtn" id="dw" aria-pressed="false">☆ 관심</button><button class="xb" id="dx">닫기</button></div></div>
   <div class="px" id="dp"></div><div class="meta" id="dk"></div><div id="da"></div>
   <div class="cbar"><div class="mal" id="mal" role="group" aria-label="이동평균선 강조"></div><div class="seg sm" id="per" role="group" aria-label="차트 기간"><button data-win="w260">5년</button><button data-win="w156">3년</button><button data-win="260">1년</button><button data-win="126">6개월</button><button data-win="63">3개월</button></div></div>
   <canvas id="dch" role="img" aria-label="주가와 국면"></canvas>
@@ -371,14 +378,32 @@ try{WL=new Set(JSON.parse(localStorage.getItem(WK)||'[]'))}catch(e){}
 function wsave(){try{localStorage.setItem(WK,JSON.stringify([...WL]));return true}catch(e){return false}}
 function wapply(m){const M=cache[m];if(M)M.rows.concat(M.nw).forEach(r=>{r.w=WL.has(m+':'+r.t)?1:0})}
 function wtoggle(m,t){const k=m+':'+t;WL.has(k)?WL.delete(k):WL.add(k);const ok=wsave();wapply(m);wmsg(ok?'':'이 브라우저는 저장을 막아 두어서, 창을 닫으면 관심 종목이 사라집니다.');if(D)render()}
-const KK='season.key';let ADM=null,OPEN=false,kq=null,kbad=0,kuntil=0;
+const KK='season.key';let PROOF=null,ADM=null,OPEN=false,kq=null,kbad=0,kuntil=0;
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),enc=new TextEncoder();
 const sha=async t=>hex(await crypto.subtle.digest('SHA-256',enc.encode(t)));
 const derive=async k=>hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(ADM.salt),iterations:ADM.iter},await crypto.subtle.importKey('raw',enc.encode(k.normalize('NFC')),'PBKDF2',false,['deriveBits']),256));
 async function admin(){try{const r=await fetch('data/admin.json?'+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.salt&&j.iter&&j.check)ADM=j}}catch(e){}}
-const ready=(async()=>{await admin();try{const p=localStorage.getItem(KK);OPEN=!!(p&&ADM&&await sha(p)===ADM.check)}catch(e){}})();
+const ready=(async()=>{await admin();try{const p=localStorage.getItem(KK);OPEN=!!(p&&ADM&&await sha(p)===ADM.check);if(OPEN)PROOF=p}catch(e){}})();
 async function guard(fn){await ready;if(OPEN)return fn();if(!ADM)await admin();kq=fn;const no=!ADM;document.getElementById('kdp').textContent=no?'아직 관리자 키가 정해지지 않아 관심 종목을 바꿀 수 없습니다. 집 PC의 season 폴더에서 관리자키만들기.bat을 실행해 키를 정해 주세요.':'관심 종목은 관리자 키를 넣어야 바꿀 수 있습니다. 한 번 넣으면 이 기기에서는 다시 묻지 않습니다.';
   const i=document.getElementById('ki');i.hidden=no;document.getElementById('ko').hidden=no;document.getElementById('kx').textContent=no?'닫기':'취소';i.value='';document.getElementById('ke').textContent='';const d=document.getElementById('kd');if(!d.open)d.showModal()}
+const PK='season.pend';let PEND=[];try{const a=JSON.parse(localStorage.getItem(PK)||'[]');if(Array.isArray(a))PEND=a.filter(x=>x&&(x.m==='us'||x.m==='kr')&&typeof x.t==='string').slice(0,60)}catch(e){}
+const psave=()=>{try{localStorage.setItem(PK,JSON.stringify(PEND))}catch(e){}};
+let KRALL=null,krP=null;const krall=()=>krP=krP||fetch('data/kr_all.json').then(r=>r.ok?r.json():[]).then(j=>KRALL=Array.isArray(j)?j:[]).catch(()=>KRALL=[]);
+async function relay(op){if(!PROOF||!ADM?.relay)throw new Error('norelay');const r=await fetch('https://ntfy.sh/ssn-'+(await sha('season-relay:'+PROOF)).slice(0,40),{method:'POST',body:JSON.stringify({v:1,...op})});if(!r.ok)throw new Error('http')}
+function ask(a,m,t,n){guard(async()=>{const nm=n||t;
+  if(!ADM?.relay){wmsg('종목 추가는 집 PC의 season 폴더에서 관리자키만들기.bat을 한 번 더 실행한 뒤부터 쓸 수 있습니다.');$('watchcard').scrollIntoView({block:'center'});return}
+  try{await relay({a,m,t,n:nm});PEND=PEND.filter(x=>!(x.m===m&&x.t===t));if(a==='add'||(cache[m]&&cache[m].rows.concat(cache[m].nw).some(r=>r.t===t)))PEND.push({a,m,t,n:nm,ts:Date.now()});psave();if(a==='add')WL.add(m+':'+t);else WL.delete(m+':'+t);wsave();wapply(m);
+    wmsg(a==='add'?`${nm} 추가를 요청했습니다. 집 PC가 켜져 있으면 30분쯤 뒤에 나타납니다.`:PEND.some(x=>x.m===m&&x.t===t)?`${nm} 삭제를 요청했습니다. 집 PC가 켜져 있으면 30분쯤 뒤에 빠집니다.`:`${nm} 추가 요청을 취소했습니다.`)}
+  catch(e){wmsg('요청을 보내지 못했습니다. 이 화면이나 지금 쓰는 인터넷에서 막혔을 수 있으니, 깃허브 페이지 주소에서 다시 해 주세요.')}
+  if(D)render();$('watchcard').scrollIntoView({block:'center'})})}
+function psync(M){const has=t=>M.rows.concat(M.nw).some(r=>r.t===t),n0=PEND.length;PEND=PEND.filter(x=>x.m!==M.key||(x.a==='add'?!has(x.t):has(x.t)));if(PEND.length!==n0)psave();
+  if(OPEN&&PROOF&&ADM?.relay)PEND.forEach(x=>{if(Date.now()-x.ts>6*36e5&&!(M.xfail||[]).includes(x.t)){x.ts=Date.now();relay({a:x.a,m:x.m,t:x.t,n:x.n}).catch(()=>{})}});psave()}
+function wxdraw(){const f=x=>(cache[x.m]?.xfail||[]).includes(x.t),it=(x,s,b,act)=>`<span class="it">${esc(x.n||x.t)} <small>${esc(x.t)}${s?' · '+s:''}</small>${b?`<button data-xop="${act}:${x.m}:${esc(x.t)}">${b}</button>`:''}</span>`,
+    A=PEND.filter(x=>x.a==='add'),Dl=PEND.filter(x=>x.a==='del'),X=D?D.rows.concat(D.nw).filter(r=>r.x&&!Dl.some(x=>x.m===D.key&&x.t===r.t)):[];let h='';
+  if(A.length)h+='<div><b>추가 요청 중</b> '+A.map(x=>f(x)?it(x,'시세를 찾지 못했습니다','빼기','del'):it(x,'집 PC가 다음에 확인할 때 반영','취소','del')).join('')+'</div>';
+  if(Dl.length)h+='<div><b>삭제 요청 중</b> '+Dl.map(x=>it(x,'','','')).join('')+'</div>';
+  if(X.length)h+='<div><b>목록 밖에서 추가한 종목</b> '+X.map(r=>it({m:D.key,t:r.t,n:disp(r)},'','빼기','del')).join('')+'</div>';
+  $('wx').innerHTML=h;$('wx').hidden=!h}
 function wmsg(t){const e=document.getElementById('wmsg');e.textContent=t;e.hidden=!t}
 
 const st={m:'us',set:null,tab:0,sector:'',sort:'age',lim:20,secAll:false,pk:{},mv:{},secOpen:null,secSort:'bull',win:126,cthr:90,csort:'rs',candAll:false,nwAll:false,pkRS:false,vcpAll:false,ttAll:false,maOn:{}};
@@ -387,7 +412,7 @@ const fmt=v=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigi
 const chip=(s,sc)=>`<span class="chip c${s}">${S[s]}${s===0?(sc?' 확정':' 미확정'):''}</span>`;
 
 async function ensure(m){
-  if(!cache[m]){const r=await fetch(`data/${m}.json`);cache[m]=await r.json();cache[m].by={};cache[m].nw=cache[m].nw||[];wapply(m);cache[m].rows.concat(cache[m].idx,cache[m].nw).forEach(x=>{cache[m].by[x.t]=x;const c=cache[m].detail[x.t]?.c;if(c&&c.length>=25){const m=k=>c.slice(c.length-20-k,c.length-k).reduce((p,q)=>p+q,0)/20;x.g20=c[c.length-1]/m(0)*100;x.up20=m(0)>m(5)}});calcRS(cache[m]);calcVol(cache[m]);calcSec(cache[m]);calcBr(cache[m]);cache[m].rows.forEach(r=>{if(r.tt){r.tt8=[...r.tt].map(x=>x==='1').concat(r.rs>=70);r.ttn=r.tt8.filter(Boolean).length}const X=cache[m].detail[r.t];[90,80].forEach(th=>{let k=0;if(X&&r.rsh){const n=X.s.length;while(k<60){const i=n-1-k,q=X.s[i];if(!((q==='1'||(q==='0'&&X.f[i]==='1'))&&r.rsh[i]>=th))break;k++}}r['cd'+th]=k})})}
+  if(!cache[m]){const r=await fetch(`data/${m}.json`);cache[m]=await r.json();cache[m].by={};cache[m].nw=cache[m].nw||[];wapply(m);cache[m].rows.concat(cache[m].idx,cache[m].nw).forEach(x=>{cache[m].by[x.t]=x;const c=cache[m].detail[x.t]?.c;if(c&&c.length>=25){const m=k=>c.slice(c.length-20-k,c.length-k).reduce((p,q)=>p+q,0)/20;x.g20=c[c.length-1]/m(0)*100;x.up20=m(0)>m(5)}});calcRS(cache[m]);calcVol(cache[m]);calcSec(cache[m]);calcBr(cache[m]);psync(cache[m]);cache[m].rows.forEach(r=>{if(r.tt){r.tt8=[...r.tt].map(x=>x==='1').concat(r.rs>=70);r.ttn=r.tt8.filter(Boolean).length}const X=cache[m].detail[r.t];[90,80].forEach(th=>{let k=0;if(X&&r.rsh){const n=X.s.length;while(k<60){const i=n-1-k,q=X.s[i];if(!((q==='1'||(q==='0'&&X.f[i]==='1'))&&r.rsh[i]>=th))break;k++}}r['cd'+th]=k})})}
   return cache[m]}
 async function load(m){
   await ensure(m);D=cache[m];Object.assign(st,{m,set:null,sector:'',lim:20,secAll:false});
@@ -453,6 +478,7 @@ function render(){
   $('dist').innerHTML=[0,1,2,3].map(s=>`<i class="c${s}" style="width:${by[s].length/n*100}%"></i>`).join('');
   $('tiles').innerHTML=[0,1,2,3].map(s=>`<button class="tile c${s}" data-tab="${s}" aria-pressed="${st.tab===s}"><div class="k">${S[s]}<small>${ACT[s]}</small></div><div class="v num">${by[s].length}<small>${(by[s].length/n*100).toFixed(0)}%</small></div></button>`).join('');
   const W=D.rows.filter(r=>r.w).sort((a,b)=>a.s-b.s||a.age-b.age);
+  wxdraw();
   $('watch').innerHTML=W.map(r=>row(r,true)).concat(D.nw.filter(r=>r.w).map(nwRow)).join('')||'<div class="none">'+(OPEN?'종목을 검색하거나 열어서 ☆을 누르면 여기에 모입니다. 이 브라우저에만 저장됩니다.':'관리자 키를 넣으면 ☆을 눌러 관심 종목을 모을 수 있습니다.')+'</div>';
   const days=[...new Set(D.rows.flatMap(r=>r.ev.map(e=>e.d)))].sort().slice(-3);
   const NW=D.nw.filter(r=>(!st.set||r.sets.split('+').includes(st.set))&&(!st.sector||r.sec===st.sector)).sort((a,b)=>(b.w-a.w)||a.nd-b.nd);
@@ -693,18 +719,25 @@ function find(raw){let q=nrm(raw);const isCho=q.length>1&&/^[ㄱ-ㅎ]+$/.test(q)
     if(p>=0)o.push({m,r,nm,p:p+(m===D.key?0:.5)-(r.w?.2:0)})})});
   return o.sort((x,y)=>x.p-y.p||(y.r.rs||0)-(x.r.rs||0))}
 function hl(nm,raw){const q=raw.trim(),i=nm.toLowerCase().indexOf(q.toLowerCase());return q&&i>=0?esc(nm.slice(0,i))+'<mark>'+esc(nm.slice(i,i+q.length))+'</mark>'+esc(nm.slice(i+q.length)):esc(nm)}
-function sug(){const v=$('q').value,o=find(v),el=$('sres');$('qx').hidden=!v;$('qk').hidden=!!v;sHit=o?o.slice(0,30):[];sSel=0;
+function extra(raw){const q=nrm(raw),o=[];if(!q)return o;const inD=(m,t)=>cache[m]&&cache[m].rows.concat(cache[m].nw).some(r=>r.t===t),pend=(m,t)=>PEND.some(x=>x.a==='add'&&x.m===m&&x.t===t);
+  if(KRALL){const isCho=q.length>1&&/^[ㄱ-ㅎ]+$/.test(q),c=[];for(const [t,n,k] of KRALL){const a=nrm(n),p=t.toLowerCase()===q||a===q?0:t.toLowerCase().startsWith(q)&&q.length>2?1:isCho?(cho(a).startsWith(q)?2:-1):a.startsWith(q)?1:a.includes(q)&&q.length>1?3:-1;if(p>=0&&!inD('kr',t))c.push([p,{m:'kr',t,n,s:k==='P'?'코스피':'코스닥',pd:pend('kr',t)}]);if(c.length>200)break}
+    c.sort((x,y)=>x[0]-y[0]).slice(0,6).forEach(x=>o.push(x[1]))}else krall().then(()=>{if($('q').value===raw&&!$('sres').hidden)sug()});
+  const u=raw.trim().toUpperCase();if(/^[A-Z][A-Z0-9.\-]{0,9}$/.test(u)&&cache.us&&!inD('us',u))o.push({m:'us',t:u,n:u,s:'미국',pd:pend('us',u)});
+  return o}
+let sX=[];
+function sug(){const v=$('q').value,o=find(v),el=$('sres');$('qx').hidden=!v;$('qk').hidden=!!v;sHit=o?o.slice(0,30):[];sSel=0;sX=o?extra(v):[];
   el.hidden=!o;$('q').setAttribute('aria-expanded',!!o);if(!o)return;
   el.innerHTML=sHit.map((h,i)=>{const r=h.r,c=v2=>Number(v2).toLocaleString('en-US',{maximumFractionDigits:cache[h.m].dec});return`<button class="so" role="option" id="so${i}" data-so="${i}" aria-selected="${i===0}" tabindex="-1"><span><div class="nm">${hl(h.nm,v)}</div><div class="sb">${h.m==='us'?'미국':'한국'} · ${hl(r.t,v)} · ${esc(r.sec)}</div></span><span>${r.nw?`<span class="chip nwc">상장 ${r.nd}일째</span>`:chip(r.s,r.sc)}</span><span class="pr num">${c(r.c)}<small class="${cl(r.d1)}">${pct(r.d1)}</small></span><span class="ws${r.w?' on':''}" data-w="${h.m}:${esc(r.t)}" title="관심 종목 넣기·빼기">${r.w?'★':'☆'}</span></button>`}).join('')
-    ||(cache.us&&cache.kr?`<div class="sno">"${esc(v.trim())}" 종목이 목록에 없습니다. 미국은 나스닥 100·S&amp;P 500·넥스트 제너레이션 100·필라델피아 반도체, 한국은 코스피 200·코스닥 150 종목을 다룹니다.</div>`:'<div class="sno">찾는 중입니다…</div>');el.scrollTop=0}
+    ||(sX.length?'':cache.us&&cache.kr?`<div class="sno">"${esc(v.trim())}" 종목을 찾지 못했습니다. 한국 종목은 이름이나 6자리 코드, 미국 종목은 티커로 찾아 주세요.</div>`:'<div class="sno">찾는 중입니다…</div>');
+  if(sX.length)el.innerHTML+=`<div class="xhd">목록에 없는 종목 · 누르면 추가를 요청합니다(관리자 키 필요)</div>`+sX.map((x,i)=>`<button class="so xa" data-xa="${i}" tabindex="-1"><b>＋ ${esc(x.n)}</b><small>${x.m==='kr'?esc(x.t)+' · ':''}${x.s}${x.pd?' · 이미 요청함':''}</small></button>`).join('');el.scrollTop=0}
 function mark(i){if(!sHit.length)return;sSel=(i+sHit.length)%sHit.length;[...$('sres').children].forEach((b,k)=>b.setAttribute('aria-selected',k===sSel));$('q').setAttribute('aria-activedescendant','so'+sSel);$('so'+sSel)?.scrollIntoView({block:'nearest'})}
 function shut(clear){if(clear){$('q').value='';$('qx').hidden=true;$('qk').hidden=false}$('sres').hidden=true;$('q').setAttribute('aria-expanded',false)}
 async function pick(i){const h=sHit[i];if(!h)return;shut(true);$('q').blur();if(h.m!==st.m){await load(h.m);location.hash=h.m}openD(h.r.t)}
 $('q').addEventListener('input',sug);
 $('q').addEventListener('focus',()=>{if($('q').value)sug();const o=D&&D.key==='us'?'kr':'us';ensure(o).then(()=>{if(document.activeElement===$('q')&&$('q').value)sug()}).catch(()=>{})});
-$('q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();mark(sSel+1)}else if(e.key==='ArrowUp'){e.preventDefault();mark(sSel-1)}else if(e.key==='Enter'){const k=sSel;setTimeout(()=>pick(k),0)}else if(e.key==='Escape'){e.stopPropagation();shut(true)}});
+$('q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();mark(sSel+1)}else if(e.key==='ArrowUp'){e.preventDefault();mark(sSel-1)}else if(e.key==='Enter'){const k=sSel;if(!sHit.length&&sX.length){const x=sX[0];shut(true);$('q').blur();ask('add',x.m,x.t,x.n)}else setTimeout(()=>pick(k),0)}else if(e.key==='Escape'){e.stopPropagation();shut(true)}});
 $('qx').onclick=()=>{shut(true);$('q').focus()};
-$('sres').addEventListener('click',e=>{const s=e.target.closest('[data-w]');if(s){guard(()=>{const i=s.dataset.w.indexOf(':');wtoggle(s.dataset.w.slice(0,i),s.dataset.w.slice(i+1));const on=WL.has(s.dataset.w);s.textContent=on?'★':'☆';s.classList.toggle('on',on)});return}const b=e.target.closest('[data-so]');if(b)pick(+b.dataset.so)});
+$('sres').addEventListener('click',e=>{const s=e.target.closest('[data-w]');if(s){guard(()=>{const i=s.dataset.w.indexOf(':');wtoggle(s.dataset.w.slice(0,i),s.dataset.w.slice(i+1));const on=WL.has(s.dataset.w);s.textContent=on?'★':'☆';s.classList.toggle('on',on)});return}const xa=e.target.closest('[data-xa]');if(xa){const x=sX[+xa.dataset.xa];shut(true);$('q').blur();if(x)ask('add',x.m,x.t,x.n);return}const b=e.target.closest('[data-so]');if(b)pick(+b.dataset.so)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sbar'))shut(false)});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!cur&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}});
 function setView(v,save){const R=document.documentElement;if(v==='dark')R.dataset.view='dark';else delete R.dataset.view;[...$('view').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
@@ -715,13 +748,14 @@ const close=()=>{$('ovl').classList.remove('on');cur=null};
 $('dx').onclick=close;$('ovl').addEventListener('click',e=>{if(e.target===$('ovl'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 addEventListener('resize',()=>{if(D){spark(D.breadth.bull.slice(-252));draw()}});
-const dwset=()=>{const r=cur?.r;$('dw').hidden=!r||!!r.idx;if(r){$('dw').textContent=r.w?'★ 관심':'☆ 관심';$('dw').setAttribute('aria-pressed',!!r.w)}};
+const dwset=()=>{const r=cur?.r;$('dw').hidden=!r||!!r.idx;$('dxr').hidden=!r||!r.x;if(r){$('dw').textContent=r.w?'★ 관심':'☆ 관심';$('dw').setAttribute('aria-pressed',!!r.w)}};
 $('dw').onclick=()=>{if(cur&&!cur.r.idx){const m=D.key,t=cur.r.t;guard(()=>{wtoggle(m,t);dwset()})}};
+$('dxr').onclick=()=>{if(cur&&cur.r.x)ask('del',D.key,cur.r.t,disp(cur.r))};$('wx').addEventListener('click',e=>{const b=e.target.closest('[data-xop]');if(!b)return;const [a,m,...t]=b.dataset.xop.split(':'),k=t.join(':'),x=PEND.find(y=>y.m===m&&y.t===k);ask(a,m,k,x?.n||cache[m]?.rows.concat(cache[m].nw).find(r=>r.t===k)?.n||k)});
 $('kx').onclick=()=>$('kd').close();$('kd').addEventListener('close',()=>{kq=null;$('ki').value=''});$('kd').addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});$('ki').addEventListener('input',()=>{$('ke').textContent=''});
 $('kf').onsubmit=async e=>{e.preventDefault();const k=$('ki').value;if(!k){$('ke').textContent='관리자 키를 넣어 주세요.';return}const w=Math.ceil((kuntil-Date.now())/1000);if(w>0){$('ke').textContent=`여러 번 틀려서 ${w}초 뒤에 다시 넣을 수 있습니다.`;return}
-  $('ko').disabled=true;$('ke').textContent='확인하는 중…';try{await admin();const p=await derive(k);if(await sha(p)===ADM.check){OPEN=true;kbad=0;try{localStorage.setItem(KK,p)}catch(x){}const f=kq;$('kd').close();if(D)render();if(f)f()}
+  $('ko').disabled=true;$('ke').textContent='확인하는 중…';try{await admin();const p=await derive(k);if(await sha(p)===ADM.check){OPEN=true;PROOF=p;kbad=0;try{localStorage.setItem(KK,p)}catch(x){}const f=kq;$('kd').close();if(D)render();if(f)f()}
     else{if(++kbad>=5){kbad=0;kuntil=Date.now()+30000}$('ke').textContent='키가 맞지 않습니다.';$('ki').select()}}catch(x){$('ke').textContent='이 브라우저에서는 키를 확인할 수 없습니다.'}$('ko').disabled=false};
-$('wkey').onclick=()=>{if(!OPEN)return guard(()=>{});OPEN=false;try{localStorage.removeItem(KK)}catch(e){}render()};
+$('wkey').onclick=()=>{if(!OPEN)return guard(()=>{});OPEN=false;PROOF=null;try{localStorage.removeItem(KK)}catch(e){}render()};
 const lsave=sh=>{try{localStorage.setItem('season.list',sh?'shut':'open')}catch(e){}},lfold=sh=>{$('listcard').classList.toggle('shut',sh);$('lfold').textContent=sh?'펼치기':'접기';lsave(sh)};
 try{if(localStorage.getItem('season.list')==='shut')lfold(true)}catch(e){}
 let wc=0;$('wclear').onclick=()=>{if(!OPEN)return guard(()=>{});const b=$('wclear');if(Date.now()-wc>4000){wc=Date.now();b.textContent=`한 번 더 누르면 ${WL.size}종목을 모두 지웁니다`;setTimeout(()=>{b.textContent='전체 지우기'},4000);return}
