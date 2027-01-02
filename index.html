@@ -343,6 +343,7 @@ button.cr:hover{background:var(--fill)}
 .px{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
 .px b{font-size:32px;font-weight:700;letter-spacing:-1px}
 .px span{font-size:15px;font-weight:600}
+.px .mr{font-size:13.5px;font-weight:500;color:var(--ink3);margin-right:4px}.px .mr b{font-size:13.5px;letter-spacing:0;color:var(--ink2)}
 .px .mc{color:var(--ink3);font-weight:500;margin:0 4px;white-space:nowrap}.px .mc b{font-size:17px;letter-spacing:-.3px;color:var(--ink)}
 .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--ink2);margin-bottom:12px}
 .meta b{color:var(--ink);font-weight:600}
@@ -371,7 +372,7 @@ button.cr:hover{background:var(--fill)}
   <div class="cbar"><div class="mal" id="mal" role="group" aria-label="이동평균선 강조"></div><div class="seg sm" id="per" role="group" aria-label="차트 기간"><button data-win="w260">5년</button><button data-win="w156">3년</button><button data-win="260">1년</button><button data-win="126">6개월</button><button data-win="63">3개월</button></div></div>
   <canvas id="dch" role="img" aria-label="주가와 국면"></canvas>
   <canvas id="vch" role="img" aria-label="거래량과 50일 평균"></canvas>
-  <div id="gbar"><b>이격도</b><div class="seg sm" id="gpt" role="group" aria-label="이격도 기준선"><button data-gp="20">20일</button><button data-gp="60">60일</button></div></div>
+  <div id="gbar"><b>이격도</b><div class="seg sm" id="gpt" role="group" aria-label="이격도 기준선"><button data-gp="20">20일</button><button data-gp="50">50일</button></div></div>
   <canvas id="gch" role="img" aria-label="이격도 추이"></canvas>
   <canvas id="rch" role="img" aria-label="지수 대비 RS선 추이"></canvas>
   <canvas id="fch" role="img" aria-label="외국인·기관·개인 누적 순매수"></canvas><div id="fno"></div>
@@ -431,13 +432,13 @@ function wxdraw(){const f=x=>(cache[x.m]?.xfail||[]).includes(x.t),it=(x,s,b,act
   $('wx').innerHTML=h;$('wx').hidden=!h}
 function wmsg(t){const e=document.getElementById('wmsg');e.textContent=t;e.hidden=!t}
 
-const st={m:'us',set:null,tab:0,sector:'',sort:'age',lim:20,secAll:false,pk:{},mv:{},secOpen:null,secSort:'bull',win:126,cthr:90,csort:'rs',candAll:false,nwAll:false,pkRS:false,vcpAll:false,ttAll:false,maOn:{},gp:20};try{if(localStorage.getItem('season.gap')==='60')st.gp=60}catch(e){}
+const st={m:'us',set:null,tab:0,sector:'',sort:'age',lim:20,secAll:false,pk:{},mv:{},secOpen:null,secSort:'bull',win:126,cthr:90,csort:'rs',candAll:false,nwAll:false,pkRS:false,vcpAll:false,ttAll:false,maOn:{},gp:20};try{if(['50','60'].includes(localStorage.getItem('season.gap')))st.gp=50}catch(e){}
 const disp=r=>D.key==='us'?(r.kr||r.n):r.n;
 const fmt=v=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:D.dec});
 const chip=(s,sc)=>`<span class="chip c${s}">${S[s]}${s===0?(sc?' 확정':' 미확정'):''}</span>`;
 
 async function ensure(m){
-  if(!cache[m]){const r=await fetch(`data/${m}.json`);cache[m]=await r.json();cache[m].by={};cache[m].nw=cache[m].nw||[];wapply(m);cache[m].rows.concat(cache[m].idx,cache[m].nw).forEach(x=>{cache[m].by[x.t]=x;const c=cache[m].detail[x.t]?.c;if(c&&c.length>=25){const m=k=>c.slice(c.length-20-k,c.length-k).reduce((p,q)=>p+q,0)/20;x.g20=c[c.length-1]/m(0)*100;x.up20=m(0)>m(5)}});calcRS(cache[m]);calcVol(cache[m]);calcSec(cache[m]);calcBr(cache[m]);await flowLoad(cache[m]);psync(cache[m]);cache[m].rows.forEach(r=>{if(r.tt){r.tt8=[...r.tt].map(x=>x==='1').concat(r.rs>=70);r.ttn=r.tt8.filter(Boolean).length}const X=cache[m].detail[r.t];[90,80].forEach(th=>{let k=0;if(X&&r.rsh){const n=X.s.length;while(k<60){const i=n-1-k,q=X.s[i];if(!((q==='1'||(q==='0'&&X.f[i]==='1'))&&r.rsh[i]>=th))break;k++}}r['cd'+th]=k})})}
+  if(!cache[m]){const r=await fetch(`data/${m}.json`);cache[m]=await r.json();cache[m].by={};cache[m].nw=cache[m].nw||[];wapply(m);cache[m].rows.concat(cache[m].idx,cache[m].nw).forEach(x=>{cache[m].by[x.t]=x;const c=cache[m].detail[x.t]?.c;if(c&&c.length>=25){const m=k=>c.slice(c.length-20-k,c.length-k).reduce((p,q)=>p+q,0)/20;x.g20=c[c.length-1]/m(0)*100;x.up20=m(0)>m(5)}});calcRS(cache[m]);calcVol(cache[m]);calcSec(cache[m]);calcBr(cache[m]);calcCap(cache[m]);await flowLoad(cache[m]);psync(cache[m]);cache[m].rows.forEach(r=>{if(r.tt){r.tt8=[...r.tt].map(x=>x==='1').concat(r.rs>=70);r.ttn=r.tt8.filter(Boolean).length}const X=cache[m].detail[r.t];[90,80].forEach(th=>{let k=0;if(X&&r.rsh){const n=X.s.length;while(k<60){const i=n-1-k,q=X.s[i];if(!((q==='1'||(q==='0'&&X.f[i]==='1'))&&r.rsh[i]>=th))break;k++}}r['cd'+th]=k})})}
   return cache[m]}
 async function load(m){
   await ensure(m);D=cache[m];Object.assign(st,{m,set:null,sector:'',lim:20,secAll:false});
@@ -474,8 +475,9 @@ function flowFor(r,X){cur.fl=null;cur.fst='';if(D.key!=='kr'||!D.flow||r.idx)ret
   if(!X.wk){const ix={};src.d.forEach((d,i)=>ix[d]=i);fd.forEach((d,i)=>{const j=ix[d];if(j!=null)for(const z in o)o[z][i]=q[z]?.[j]??null})}
   else{let i=0;src.d.forEach((d,j)=>{while(i<fd.length&&fd[i]<d&&(i===fd.length-1||wkey(fd[i])<wkey(d)))i++;if(i>=fd.length||wkey(fd[i])!==wkey(d))return;for(const z in o){const v=q[z]?.[j];if(v!=null)o[z][i]=v}})}
   o.o=o.f.map((v,i)=>v==null?null:-(v+(o.i[i]||0)+(o.p[i]||0)));cur.fl=o}
+function calcCap(M){M.sets.forEach(([k,n])=>{const g={};M.rows.concat(M.nw||[]).forEach(r=>{if(!r.sh||!(r.sets||'').split('+').includes(k))return;const c=r.co||r.t;(g[c]=g[c]||[]).push(r)});Object.values(g).map(a=>[Math.max(...a.map(r=>r.sh*r.c)),a]).sort((a,b)=>b[0]-a[0]).forEach(([v,a],i)=>a.forEach(r=>(r.crk=r.crk||[]).push([n,i+1])))})}
 function mcap(r){const e=r.sh*r.c/1e8,c=v=>Math.round(v).toLocaleString('en-US'),u=D.key==='us'?' 달러':'원';if(e>=1e5)return(e/1e4).toLocaleString('en-US',{maximumFractionDigits:1})+'조'+u;if(e>=1e4){const j=Math.floor(Math.round(e)/1e4),k=Math.round(e)-j*1e4;return j+'조'+(k?' '+c(k)+'억':'')+u}return(e<100?e.toFixed(1):c(e))+'억'+u}
-function g60(r){const X=D.detail[r.t];if(!X)return null;const f=(X.p||[]).concat(X.c);return f.length<60?null:f.at(-1)/(f.slice(-60).reduce((a,b)=>a+b,0)/60)*100}
+function g50(r){const X=D.detail[r.t];if(!X)return null;const f=(X.p||[]).concat(X.c);return f.length<50?null:f.at(-1)/(f.slice(-50).reduce((a,b)=>a+b,0)/50)*100}
 function wkey(d){return Math.floor((Date.parse(d+'T00:00:00Z')/864e5+3)/7)}
 const FC4=FC.concat([['o','기타법인 등','#b08900']]);
 const WN={w260:'5년',w156:'3년',260:'1년',126:'6개월',63:'3개월'};
@@ -642,7 +644,7 @@ function spark(B){const[x,w,h]=prep($('spark'));const X=i=>i/(B.length-1)*(w-8)+
 
 let cur=null;
 const LG={};
-const maSet=X=>[[50,'#12B886'],...(st.gp===60&&!X.wk?[[60,'#F08C00']]:[]),[150,'#845EF7'],[200,'#868E96']];
+const maSet=X=>[[50,'#12B886'],[150,'#845EF7'],[200,'#868E96']];
 function setWin(w,quiet){st.win=w;const c0=cur,m=D.key,wk=typeof w==='string',{r,X0}=cur;cur.a=cur.b=null;
   [...$('per').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.win===String(w)));
   const use=(X,n)=>{cur.X=X;cur.win=n;cur.note='';flowFor(r,X);cur.rsl=r.idx?null:rsLine(X,r,X.wk?LG[m]:null);
@@ -656,10 +658,10 @@ function setWin(w,quiet){st.win=w;const c0=cur,m=D.key,wk=typeof w==='string',{r
 function openD(t){const r=D.by[t],X=D.detail[t];if(!r||!X)return;cur={r,X};dwset();cur.X0=X;setWin(st.win,true);
   $('dt').textContent=r.idx?r.n:disp(r);
   $('ds').textContent=[r.t,D.key==='us'&&r.kr?r.n:'',r.sec?r.sec+(r.mids?.length?' › '+r.mids.join(', '):'')+(r.secs?.length>1?` (그 외 ${r.secs.slice(1).join(', ')})`:''):'',(r.sets||'').split('+').map(s=>(D.sets.find(x=>x[0]===s)||[])[1]).filter(Boolean).join(', ')].filter(Boolean).join(' · ');
-  $('dp').innerHTML=`<b class="num">${fmt(r.c)}</b><span class="num ${cl(r.d1)}">${pct(r.d1)}</span>${r.sh?`<span class="mc">시가총액 <b class="num">${mcap(r)}</b></span>`:''}${r.nw?`<span class="chip nwc">상장 ${r.nd}거래일째</span>`:chip(r.s,r.sc)+hot(r)}`;document.querySelector('.modal').classList.toggle('nwm',!!r.nw);$('dfl').innerHTML=flowBox(r);
+  $('dp').innerHTML=`<b class="num">${fmt(r.c)}</b><span class="num ${cl(r.d1)}">${pct(r.d1)}</span>${r.sh?`<span class="mc">시가총액 <b class="num">${mcap(r)}</b>${r.shp?' (일부 주식만)':''}</span>${r.crk?`<span class="mr num">${r.crk.map(([n,k])=>`${esc(n)}에서 <b>${k}위</b>`).join(' · ')}</span>`:''}`:''}${r.nw?`<span class="chip nwc">상장 ${r.nd}거래일째</span>`:chip(r.s,r.sc)+hot(r)}`;document.querySelector('.modal').classList.toggle('nwm',!!r.nw);$('dfl').innerHTML=flowBox(r);
   if(r.nw){$('dk').innerHTML=`<span>첫 거래일 <b>${r.fd.replace(/-/g,'.')}</b></span><span>첫날 종가 대비 <b class="${cl(r.ret)}">${pct(r.ret)}</b></span><span>20일선 이격도 <b class="${cl((r.g20??100)-100)}">${gap(r.g20)}</b></span><span>상장 후 고점 대비 <b>${pct(r.hi)}</b></span>`;
     $('da').innerHTML=`<div class="none" style="margin:6px 0 2px;font-size:13px">국면은 300거래일이 쌓여야 판정합니다. ${r.left}거래일 남았습니다.</div>`;$('dl').innerHTML=$('de').textContent=$('dmn').innerHTML=$('dsg').innerHTML='';$('ovl').classList.add('on');draw();$('dx').focus();return}
-  $('dk').innerHTML=`<span>${md(r.e)} 진입 <b>${r.age}일째</b></span><span>국면 확률 <b>${Math.round(r.p)}%</b></span><span>이격도 20일 <b class="${cl((r.g20??100)-100)}">${gap(r.g20)}</b>${g60(r)!=null?` · 60일 <b class="${cl(g60(r)-100)}">${gap(g60(r))}</b>`:''}</span>${r.rs?`<span>RS <b class="${r.rs>=80?'up':r.rs<=20?'dn':''}">${r.rs}</b>${r.rs0?` (한 달 전 ${r.rs0})`:''}${r.gi?` · ${esc(r.ow.n)} 안에서 <b class="${r.gi>=80?'up':r.gi<=20?'dn':''}">${r.gi}</b>`:''}</span>`:''}<span>52주 고점 대비 <b>${pct(r.hi)}</b></span><span>변동성 σ <b>${r.sig.toFixed(1)}%</b></span>${D.secm?.[r.sec]?`<span>업종 모멘텀 <b class="${sq(r)>0?'up':sq(r)<0?'dn':''}">${D.secm[r.sec].rk}/${D.secm[r.sec].n}위</b></span>`:''}`;
+  $('dk').innerHTML=`<span>${md(r.e)} 진입 <b>${r.age}일째</b></span><span>국면 확률 <b>${Math.round(r.p)}%</b></span><span>이격도 20일 <b class="${cl((r.g20??100)-100)}">${gap(r.g20)}</b>${g50(r)!=null?` · 50일 <b class="${cl(g50(r)-100)}">${gap(g50(r))}</b>`:''}</span>${r.rs?`<span>RS <b class="${r.rs>=80?'up':r.rs<=20?'dn':''}">${r.rs}</b>${r.rs0?` (한 달 전 ${r.rs0})`:''}${r.gi?` · ${esc(r.ow.n)} 안에서 <b class="${r.gi>=80?'up':r.gi<=20?'dn':''}">${r.gi}</b>`:''}</span>`:''}<span>52주 고점 대비 <b>${pct(r.hi)}</b></span><span>변동성 σ <b>${r.sig.toFixed(1)}%</b></span>${D.secm?.[r.sec]?`<span>업종 모멘텀 <b class="${sq(r)>0?'up':sq(r)<0?'dn':''}">${D.secm[r.sec].rk}/${D.secm[r.sec].n}위</b></span>`:''}`;
   const a=r.al;$('da').innerHTML=a?`<div class="alert c${a.level>=3?3:a.level===2?2:0}"><b>${esc(a.title)}</b> ${esc(a.act)}${a.why?'<br>'+esc(a.why):''}</div>`:'';if(r.idx){const q=ten(r);if(q)$('da').innerHTML+=`<div class="vbox" style="margin:0 0 12px"><b>10개월선 ${q.g>=0?'위':'아래'}</b> ${q.m}월 말 종가 ${fmt(q.c)}, 최근 10개월 월말 평균 ${fmt(q.a)} (${pct(q.g)}). 월말에 한 번만 보고 위면 보유, 아래면 현금으로 두는 규칙(Faber)에 쓰며, 다음 확인은 ${q.n}월 말입니다. ${D.key==='us'?'2000년 이후 미국 시장 전체에서는 최대 낙폭이 −50%에서 −19%로 줄었지만, 2013년 이후 수익률은 연 14.7%에서 10.4%로 낮아졌습니다.':'2000년 이후 한국에서는 최대 낙폭이 −50%에서 −43%로 조금 줄고 수익률은 연 6.6%에서 4.8%로 낮아져 효과가 약했습니다.'}</div>`}if(!r.idx)$('da').innerHTML+=check(r);
   $('dl').innerHTML=Object.entries(r.lv||{}).map(([k,v])=>`<div class="lvr"><span class="k">${esc(k)}</span><span class="v num">${v.px!=null?fmt(v.px)+` <span class="${cl(v.gap)}" style="font-weight:600;font-size:13.5px">${pct(v.gap)}</span>`:(v.ok?'충족':'미충족')}</span>${v.note?`<span class="n">${esc(v.note)}</span>`:''}</div>`).join('');
   $('de').textContent=r.ev.length?'최근 전환  '+r.ev.map(e=>`${md(e.d)} ${e.f}→${e.to}`).join('   '):'';
@@ -688,7 +690,7 @@ function draw(hi){if(!cur)return;const{r,X}=cur,c=X.c,n=c.length,[x,w,h]=prep($(
   [0,.5,1].forEach(f=>{const i=i0+Math.round(f*(W-1));x.textAlign=f===0?'left':f===1?'right':'center';x.fillText(X.wk?fullD(X)[i].slice(0,7).replace('-','.'):X.d[i].replace('-','/'),f===0?pl:f===1?xe:Xp(i),h-4)});x.textAlign='left';
   x.setLineDash([4,4]);x.strokeStyle=css('--ink3');x.lineWidth=1;lv.forEach(([k,v])=>{const y=Y(v.px);if(y<pt||y>h-pb)return;x.beginPath();x.moveTo(pl,y);x.lineTo(w-pr,y);x.stroke()});x.setLineDash([]);
   const ma=[];let sm=0;for(let i=0;i<n;i++){const M2=20/ns;sm+=c[i];if(i>=M2)sm-=c[i-M2];ma[i]=i>=M2-1?sm/M2:null}
-  const mg=st.gp===60&&!X.wk?mav(60):ma;x.beginPath();let on=false;ma.forEach((v,i)=>{if(v==null||i<i0)return;on?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v));on=true});const mst=(k,b)=>{x.lineWidth=st.maOn[k]?3.6:b;x.globalAlpha=!st.maOn[k]&&Object.values(st.maOn).some(Boolean)?.45:1};x.lineJoin='round';mst(20,1.3);x.strokeStyle=css('--accent');x.stroke();x.globalAlpha=1;
+  const mg=st.gp===50&&!X.wk?mav(50):ma;x.beginPath();let on=false;ma.forEach((v,i)=>{if(v==null||i<i0)return;on?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v));on=true});const mst=(k,b)=>{x.lineWidth=st.maOn[k]?3.6:b;x.globalAlpha=!st.maOn[k]&&Object.values(st.maOn).some(Boolean)?.45:1};x.lineJoin='round';mst(20,1.3);x.strokeStyle=css('--accent');x.stroke();x.globalAlpha=1;
   if(MAS.length){x.save();x.beginPath();x.rect(pl,pt,w-pl-pr,h-pt-pb);x.clip();MAS.forEach(([k,col,m])=>{x.beginPath();let o=false;m.forEach((v,i)=>{if(v==null||i<i0)return;o?x.lineTo(Xp(i),Y(v)):x.moveTo(Xp(i),Y(v));o=true});x.strokeStyle=col;mst(k,1.1);x.stroke();x.globalAlpha=1});x.restore()}
   if(K){const cu=css('--up'),cd=css('--dn'),bw=Math.max(1,Math.min(9,sl*.68)),ww=sl<2?.6:1;for(let i=i0;i<n;i++){const[o,hh,ll]=K(i),up=c[i]>=o,X0=Xp(i),y1=Y(Math.max(o,c[i])),y2=Y(Math.min(o,c[i]));x.fillStyle=up?cu:cd;x.fillRect(X0-ww/2,Y(hh),ww,Math.max(1,Y(ll)-Y(hh)));x.fillRect(X0-bw/2,y1,bw,Math.max(1,y2-y1))}}
   else{x.beginPath();for(let i=i0;i<n;i++)i>i0?x.lineTo(Xp(i),Y(c[i])):x.moveTo(Xp(i),Y(c[i]));x.strokeStyle=css('--ink');x.lineWidth=2;x.lineJoin='round';x.stroke()}
