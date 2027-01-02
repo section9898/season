@@ -353,11 +353,11 @@ button.cr:hover{background:var(--fill)}
 #vch{width:100%;height:96px;display:block;margin-top:8px}
 #gch{width:100%;height:120px;display:block;margin-top:8px}
 #fch{width:100%;height:168px;display:none;margin-top:10px}
-#hch,#mch{width:100%;height:78px;display:none;margin-top:8px}
+#hch{width:100%;height:132px;display:none;margin-top:8px}
 #gbar{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px}
 #fno{display:none;font-size:12.5px;color:var(--ink3);margin:6px 2px 0}
 #rch{width:100%;height:112px;display:block;margin-top:8px}
-#dch,#vch,#fch,#hch,#mch,#gch,#rch{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#dch,#vch,#fch,#hch,#gch,#rch{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
 #rd{font-size:12.5px;color:var(--ink3);min-height:19px;margin-top:2px}
 .lv{margin-top:8px}
 .lvr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-top:1px solid var(--line)}
@@ -376,8 +376,7 @@ button.cr:hover{background:var(--fill)}
   <canvas id="gch" role="img" aria-label="이격도 추이"></canvas>
   <canvas id="rch" role="img" aria-label="지수 대비 RS선 추이"></canvas>
   <canvas id="fch" role="img" aria-label="외국인·기관·개인 누적 순매수"></canvas><div id="fno"></div>
-  <canvas id="hch" role="img" aria-label="공매도 비중 추이"></canvas>
-  <canvas id="mch" role="img" aria-label="신용잔고율 추이"></canvas>
+  <canvas id="hch" role="img" aria-label="공매도 비중과 신용잔고율 추이"></canvas>
   <div id="rd" class="num"></div><div id="dfl"></div>
   <div class="sech sz">다음 국면까지</div><div class="lv sz" id="dl"></div><div class="none sz" id="de" style="margin-top:10px;font-size:13px"></div>
   <div id="dmn"></div>
@@ -481,7 +480,7 @@ function g50(r){const X=D.detail[r.t];if(!X)return null;const f=(X.p||[]).concat
 function wkey(d){return Math.floor((Date.parse(d+'T00:00:00Z')/864e5+3)/7)}
 const FC4=FC.concat([['o','기타법인 등','#b08900']]);
 const WN={w260:'5년',w156:'3년',260:'1년',126:'6개월',63:'3개월'};
-function drawF(hi){const ids=['fch','hch','mch'],hide=()=>ids.forEach(k=>$(k).style.display='none'),no=$('fno');no.style.display='none';const o=cur.fl;
+function drawF(hi){const ids=['fch','hch'],hide=()=>ids.forEach(k=>$(k).style.display='none'),no=$('fno');no.style.display='none';const o=cur.fl;
   if(!o){hide();if(cur.fst&&D.key==='kr'){no.style.display='block';no.textContent=cur.fst==='wait'?'수급 자료를 불러오는 중입니다…':'이 기간의 수급 자료는 아직 모으는 중입니다.'}return}
   const{X}=cur,n=X.c.length,{i0,W,sl}=cur.geo,pl=2,Xp=i=>pl+(i-i0+.5)*sl,F=css('--font'),dd=i=>X.wk?fullD(X)[i].slice(2).replace(/-/g,'.'):X.d[i].replace('-','/'),un=X.wk?'주':'일';
   const A=cur.a,B=cur.b,meas=A!=null&&B!=null&&A!==B,j0=meas?Math.min(A,B):0,j1=meas?Math.max(A,B):0;
@@ -496,12 +495,13 @@ function drawF(hi){const ids=['fch','hch','mch'],hide=()=>ids.forEach(k=>$(k).st
     const late=s0>i0+(X.wk?2:3),sum=k=>{let t=0;for(let i=j0+1;i<=j1;i++)t+=o[k][i]||0;return t};
     x.textAlign='left';x.font='600 12px '+F;x.fillStyle=css('--ink');const t1=meas?'구간 순매수':'누적 순매수';x.fillText(t1,pl+2,13);let tx=pl+2+x.measureText(t1).width+7;x.font='11px '+F;x.fillStyle=css('--ink3');x.fillText(meas?`${dd(j0)} 다음 날 ~ ${dd(j1)}`:hi!=null&&hi>=s0?`${dd(s0)} ~ ${dd(at)}`:late?`${dd(s0)}부터`:`최근 ${WN[X.wk?'w'+cur.win:cur.win]||W+un} · 첫날을 0으로`,tx,13);
     const LV=FC4.map(([k,nm],j)=>[nm,eok(meas?sum(k):cum[j][at])]),fits=(fs,g)=>{x.font='600 '+fs+'px '+F;return LV.reduce((q,[n1,v1])=>q+x.measureText(n1+v1).width+g+14,0)<w-4};let g1=12;if(!fits(12,12)){g1=6;if(!fits(11,6)){LV[3][0]='기타';if(!fits(11,6))fits(10,5)}}tx=pl+2;FC4.forEach(([k,nm,c],j)=>{nm=LV[j][0];x.fillStyle=c;x.beginPath();x.arc(tx+4,27,3.5,0,7);x.fill();tx+=12;x.fillStyle=css('--ink2');x.fillText(nm,tx,31);tx+=x.measureText(nm).width+4;const v=meas?sum(k):cum[j][at],t=eok(v);x.fillStyle=css(v>0?'--up':v<0?'--dn':'--ink3');x.fillText(t,tx,31);tx+=x.measureText(t).width+g1})}
-  [['hch','sr','공매도 비중','#7048e8','거래량 중'],['mch','mr','신용잔고율','#0ca678','상장 주식 중']].forEach(([id,k,nm,c,of])=>{const el=$(id),v=o[k],ok=[];for(let i=i0;i<n;i++)if(v[i]!=null)ok.push(i);if(ok.length<2){el.style.display='none';return}el.style.display='block';
-    const[x,w,h]=prep(el),pt=22,pb=5,vs=ok.map(i=>v[i]),mx=Math.max(...vs),mn=Math.min(...vs),pad=(mx-mn)*.08||.1,lo=k==='sr'?0:Math.max(0,mn-pad),Y=q=>pt+(mx+pad-q)/(mx+pad-lo)*(h-pt-pb);
-    shade(x,pt,h,pb);x.beginPath();ok.forEach((i,z)=>z?x.lineTo(Xp(i),Y(v[i])):x.moveTo(Xp(i),Y(v[i])));x.strokeStyle=c;x.lineWidth=1.6;x.lineJoin='round';x.stroke();x.lineTo(Xp(ok[ok.length-1]),h-pb);x.lineTo(Xp(ok[0]),h-pb);x.closePath();x.globalAlpha=.1;x.fillStyle=c;x.fill();x.globalAlpha=1;cross(x,pt,h,pb);
-    const at=hi!=null&&v[hi]!=null?hi:ok[ok.length-1];if(hi!=null&&v[hi]!=null){x.beginPath();x.arc(Xp(hi),Y(v[hi]),3.6,0,7);x.fillStyle=c;x.fill()}
-    x.textAlign='left';x.font='600 12px '+F;x.fillStyle=css('--ink');x.fillText(nm,pl+2,13);let tx=pl+2+x.measureText(nm).width+8;x.fillStyle=c;const t=v[at].toFixed(2)+'%';x.fillText(t,tx,13);tx+=x.measureText(t).width+12;
-    x.font='11px '+F;x.fillStyle=css('--ink3');x.textAlign='right';const late=ok[0]>i0+(X.wk?2:3)?dd(ok[0])+'부터 · ':'',s1=[`${late}${of} · ${X.wk&&k==='sr'?'주 평균 · ':''}기간 최고 ${mx.toFixed(2)} · 최저 ${mn.toFixed(2)}`,`${late}최고 ${mx.toFixed(2)} · 최저 ${mn.toFixed(2)}`,`최고 ${mx.toFixed(2)}`].find(q=>tx+x.measureText(q).width<w-4);if(s1)x.fillText(s1,w-4,13);x.textAlign='left'})}
+  const el=$('hch'),Q=[['sr','공매도 비중','#7048e8'],['mr','신용잔고율','#0ca678']].map(([k,nm,c])=>{const v=o[k],ok=[];for(let i=i0;i<n;i++)if(v[i]!=null)ok.push(i);return{k,nm,c,v,ok}}).filter(q=>q.ok.length>1);
+  if(!Q.length){el.style.display='none';return}el.style.display='block';const[x,w,h]=prep(el),pt=38,pb=6;shade(x,pt,h,pb);
+  x.strokeStyle=css('--line');x.lineWidth=1;[pt,(pt+h-pb)/2,h-pb].forEach(y=>{x.beginPath();x.moveTo(pl,y);x.lineTo(w-2,y);x.stroke()});
+  const P2=v=>v.toFixed(v<10?2:1);Q.forEach(q=>{const vs=q.ok.map(i=>q.v[i]),mx=Math.max(...vs),mn=Math.min(...vs),pad=(mx-mn)*.06||.1;q.hi=mx+pad;q.lo=q.k==='sr'?0:Math.max(0,mn-pad);q.Y=v=>pt+(q.hi-v)/(q.hi-q.lo)*(h-pt-pb);x.beginPath();q.ok.forEach((i,z)=>z?x.lineTo(Xp(i),q.Y(q.v[i])):x.moveTo(Xp(i),q.Y(q.v[i])));x.strokeStyle=q.c;x.lineWidth=q.k==='mr'?2:1.5;x.lineJoin='round';x.stroke()});
+  cross(x,pt,h,pb);if(hi!=null)Q.forEach(q=>{if(q.v[hi]==null)return;x.beginPath();x.arc(Xp(hi),q.Y(q.v[hi]),3.6,0,7);x.fillStyle=q.c;x.fill()});
+  let tx=pl+2;Q.forEach(q=>{const at=hi!=null&&q.v[hi]!=null?hi:q.ok[q.ok.length-1],t=q.v[at].toFixed(2)+'%';x.fillStyle=q.c;x.beginPath();x.arc(tx+4,9,3.5,0,7);x.fill();tx+=12;x.font='600 12px '+F;x.fillStyle=css('--ink');x.fillText(q.nm,tx,13);tx+=x.measureText(q.nm).width+5;x.fillStyle=q.c;x.fillText(t,tx,13);tx+=x.measureText(t).width+14});
+  const r2=q=>`${q.lo>0?P2(q.lo):'0'}~${P2(q.hi)}%`,late=Q.filter(q=>q.ok[0]>i0+(X.wk?2:3)).map(q=>`${q.k==='sr'?'공매도':'신용'} ${dd(q.ok[0])}부터`).join(' · '),rg=Q.map(q=>`${q.k==='sr'?'공매도':'신용'} ${r2(q)}`).join(' · ');x.font='11px '+F;x.fillStyle=css('--ink3');const s1=['눈금이 서로 다름: '+rg+(late?' · '+late:'')+(X.wk?' · 공매도는 주 평균':''),'눈금 '+rg+(late?' · '+late:''),'눈금 '+rg].find(q=>x.measureText(q).width<w-6);if(s1)x.fillText(s1,pl+2,29)}
 function flowBr(){const F=D.flow;if(!F||!F.br)return'';const ma=(a,i)=>{const v=a.slice(Math.max(0,i-19),i+1).filter(q=>q!=null);return v.length?v.reduce((p,q)=>p+q,0)/v.length:null},W=600,H=64,y=v=>H-3-(v-30)/40*(H-6);
   const rows=[['K200','코스피 200'],['KQ150','코스닥 150']].map(([k,nm])=>{const b=F.br[k];if(!b||b.d.length<5)return'';const N=b.d.length,L=[['f','외국인','#e8590c'],['i','기관','#1c7ed6']].map(([q,t,c])=>({t,c,now:b[q][N-1],m:b[q].map((_,i)=>ma(b[q],i))}));
     return`<div class="t"><b>${nm}</b> ${L.map(l=>`<span style="margin-left:8px"><i style="display:inline-block;width:10px;height:3px;border-radius:2px;background:${l.c};vertical-align:middle;margin-right:4px"></i>${l.t} 순매수 종목 <b class="num">${l.now==null?'—':l.now.toFixed(0)+'%'}</b> <small style="color:var(--ink3)">20일 평균 ${l.m[N-1]==null?'—':l.m[N-1].toFixed(0)+'%'}</small></span>`).join('')}</div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${nm} 순매수 종목 비율 20일 평균 추이"><line x1="0" x2="${W}" y1="${y(50)}" y2="${y(50)}" stroke="currentColor" opacity=".25" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>${L.map(l=>`<polyline points="${l.m.map((v,i)=>v==null?'':(N>1?i/(N-1)*W:0).toFixed(1)+','+y(Math.max(30,Math.min(70,v))).toFixed(1)).join(' ')}" fill="none" stroke="${l.c}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('')}</svg><div class="ax" style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink3)"><span>${b.d[0].slice(2).replace(/-/g,'.')}</span><span>점선 50%</span><span>${b.d[N-1].slice(2).replace(/-/g,'.')}</span></div>`}).join('');
@@ -757,7 +757,7 @@ function drawG(hi){const{X,ma}=cur;$('gch').style.display=X.wk?'none':'block';$(
   if(hi!=null&&g[hi]!=null){x.strokeStyle=css('--ink3');x.beginPath();x.moveTo(Xp(hi),pt);x.lineTo(Xp(hi),h-pb);x.stroke();x.beginPath();x.arc(Xp(hi),Y(g[hi]),4,0,7);x.fillStyle=css(g[hi]>=100?'--up':'--dn');x.fill()}}
 const HINT='차트에 마우스를 올리면 그날 주가가 나오고, 누른 채 끌면 그 구간의 수익률이 나옵니다.';
 const idxAt=(el,e)=>{const g=cur.geo,rx=e.clientX-el.getBoundingClientRect().left;return g.i0+Math.max(0,Math.min(g.W-1,Math.floor((rx-g.pl)/g.sl)))};
-['dch','vch','fch','hch','mch','gch','rch'].forEach(id=>{const el=$(id);
+['dch','vch','fch','hch','gch','rch'].forEach(id=>{const el=$(id);
   el.addEventListener('pointerdown',e=>{if(!cur?.geo)return;const i=idxAt(el,e);cur.a=cur.b=i;cur.drag=true;try{el.setPointerCapture(e.pointerId)}catch(_){}draw(i)});
   el.addEventListener('pointermove',e=>{if(!cur?.geo)return;const i=idxAt(el,e);if(cur.drag)cur.b=i;draw(i)});
   const end=e=>{if(!cur?.geo||!cur.drag)return;cur.drag=false;if(cur.a===cur.b)cur.a=cur.b=null;draw(e.pointerType==='mouse'?idxAt(el,e):undefined)};
